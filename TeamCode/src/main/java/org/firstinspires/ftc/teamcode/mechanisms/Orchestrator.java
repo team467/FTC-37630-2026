@@ -17,7 +17,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 public class Orchestrator extends OpMode {
 
     private final Drive drive = new Drive();
-    private final Indexer indexer = new Indexer();
+    private Indexer indexer;
     private final Shooter shooter = new Shooter();
 
     private Vision vision;
@@ -34,7 +34,7 @@ public class Orchestrator extends OpMode {
     @Override
     public void init() {
         drive.init(hardwareMap);
-        indexer.init(hardwareMap, telemetry);
+        indexer = new Indexer(hardwareMap, telemetry);
         shooter.init(hardwareMap);
 
         intake = new Intake(hardwareMap);
@@ -105,7 +105,7 @@ public class Orchestrator extends OpMode {
         boolean indexerOn = gamepad1.left_bumper || shooterReady;
 
         // Only ONE indexer command per loop
-        indexer.indexerLoop(indexerOn);
+        if (indexerOn) indexer.start(); else indexer.stop();
 
         // Telemetry
         telemetry.addData("Drive Mode", "FIELD CENTRIC");
@@ -139,7 +139,7 @@ public class Orchestrator extends OpMode {
         drive.stop();
         intake.stopMotor();
         intake.stopServos();
-        indexer.indexerLoop(false);
+        indexer.stop();
         shooter.stop();
     }
 }

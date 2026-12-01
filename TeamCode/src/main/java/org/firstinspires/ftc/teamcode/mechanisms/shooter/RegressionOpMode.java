@@ -33,7 +33,7 @@ public class RegressionOpMode extends OpMode {
     private boolean lastY;
 
     private final Drive drive = new Drive();
-    private final Indexer indexer = new Indexer();
+    private Indexer indexer;
 
     private Intake intake;
     private boolean intakeOn = false;
@@ -60,7 +60,7 @@ public class RegressionOpMode extends OpMode {
         vision = new Vision(hardwareMap);
 
         drive.init(hardwareMap);
-        indexer.init(hardwareMap, telemetry);
+        indexer = new Indexer(hardwareMap, telemetry);
 
         intake = new Intake(hardwareMap);
 
@@ -153,7 +153,7 @@ public class RegressionOpMode extends OpMode {
         // Indexer: manual control OR automatic feeding
         boolean indexerOn = gamepad1.left_bumper || shooterReady;
 
-        indexer.indexerLoop(indexerOn);
+        if (indexerOn) indexer.start(); else indexer.stop();
 
         // DISTANCE LOGGING
         double hiveDistance = vision.getHiveDistance();

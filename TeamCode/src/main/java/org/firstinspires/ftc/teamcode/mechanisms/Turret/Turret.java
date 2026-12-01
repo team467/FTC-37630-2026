@@ -1,0 +1,89 @@
+package org.firstinspires.ftc.teamcode.mechanisms.Turret;
+
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.Range;
+import com.seattlesolvers.solverslib.hardware.motors.Motor;
+
+public class Turret {
+    private Motor turretMotor;
+
+
+   private static final double TICKS_PER_REV = 312;
+   private static final double TURRET_GEAR_RATIO = 4.1;
+    private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
+
+
+    private static final double MIN_ANGLE_RAD = Math.toRadians(-135);
+    private static final double MAX_ANGLE_RAD = Math.toRadians(135);
+
+
+    private static final double kP = 0.8;
+    private static final double kD = 0.05;
+    private static final double kF_chassis = 0.15;
+
+    private double lastError = 0.0;
+    private double targetAngleRad = 0.0;
+    private double virtualDistanceInches = 0.0;
+
+    public void init(HardwareMap hardwareMap) {
+
+        turretMotor = new Motor(hardwareMap, "turretMotor");
+        turretMotor.resetEncoder();
+        turretMotor.setRunMode(Motor.RunMode.RawPower);
+        turretMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
+        // turretMotor.setInverted(true);
+    }
+
+    public void aimAtFieldTarget(double robotX, double robotY, double robotHeading,
+                                 double robotVx, double robotVy, double robotOmega,
+                                 double targetX, double targetY, double shotSpeed) {
+        double distance = Math.hypot(targetX - robotX, targetY - robotY);
+        double timeOfFlight = (shotSpeed > 0) ? (distance / shotSpeed) : 0.0;
+
+        double virtualX = targetX - (robotVx * timeOfFlight);
+        double virtualY = targetY - (robotVy * timeOfFlight);
+
+        virtualDistanceInches = Math.hypot(virtualX - robotX, virtualY - robotY);
+
+        double fieldAngle = Math.atan2(virtualY - robotY, virtualX - robotX);
+        double desiredAngle = angleWrap(fieldAngle - robotHeading);
+
+        moveToAngle(desiredAngle, robotOmega);
+    }
+
+    public void moveToAngle(double desiredAngleRadians, double robotOmega) {
+        targetAngleRad = Range.clip(desiredAngleRadians, MIN_ANGLE_RAD, MAX_ANGLE_RAD);
+
+        double currentAngle = getCurrentAngleRadians();
+        double error = angleWrap(targetAngleRad - currentAngle);
+        double derivative = error - lastError;
+        lastError = error;
+
+        double power = (error * kP) + (derivative * kD) - (robotOmega * kF_chassis);
+        turretMotor.set(Range.clip(power, -1.0, 1.0)); // SolversLib uses .set()
+    }
+
+    public boolean isAtTarget(double toleranceDegrees) {
+        double error = Math.abs(angleWrap(targetAngleRad - getCurrentAngleRadians()));
+        return error <= Math.toRadians(toleranceDegrees);
+    }
+
+    public double getCurrentAngleRadians() {
+        return turretMotor.getCurrentPosition() / TICKS_PER_RADIAN;
+    }
+
+    public double getVirtualDistance() {
+        return virtualDistanceInches;
+    }
+
+    public void stop() {
+        turretMotor.stopMotor();
+    }
+
+    private double angleWrap(double angle) {
+        while (angle > Math.PI) angle -= 2.0 * Math.PI;
+        while (angle < -Math.PI) angle += 2.0 * Math.PI;
+        return angle;
+    }
+}
+

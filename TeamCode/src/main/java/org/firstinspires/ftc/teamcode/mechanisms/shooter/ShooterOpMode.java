@@ -23,6 +23,7 @@ public class ShooterOpMode extends LinearOpMode {
 
             if (gamepad1.right_bumper) {
                 shooter.setVelocityRPM(TARGET_RPM);
+                shooter.update();
             } else {
                 shooter.stop();
             }

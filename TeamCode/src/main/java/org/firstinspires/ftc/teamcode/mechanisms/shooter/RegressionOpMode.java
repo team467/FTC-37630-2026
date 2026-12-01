@@ -7,8 +7,6 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
-import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
-import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
@@ -33,9 +31,7 @@ public class RegressionOpMode extends OpMode {
     private boolean lastY;
 
     private final Drive drive = new Drive();
-    private final Indexer indexer = new Indexer();
 
-    private Intake intake;
     private boolean intakeOn = false;
 
     private boolean lastA = false;
@@ -60,9 +56,6 @@ public class RegressionOpMode extends OpMode {
         vision = new Vision(hardwareMap);
 
         drive.init(hardwareMap);
-        indexer.init(hardwareMap, telemetry);
-
-        intake = new Intake(hardwareMap);
 
         telemetry.addLine("RegressionOpMode initialized");
         telemetry.update();
@@ -95,10 +88,6 @@ public class RegressionOpMode extends OpMode {
         // Vision
         AprilTagDetection target = vision.getBestDetection();
 
-        if (target != null) {
-            drive.setPose(target.robotPose);
-        }
-
         // Field-centric driving
         drive.driveFieldRelative(
                 -gamepad1.left_stick_y,
@@ -112,14 +101,6 @@ public class RegressionOpMode extends OpMode {
         }
 
         lastA = gamepad1.a;
-
-        if (intakeOn) {
-            intake.runMotor();
-            intake.runServos();
-        } else {
-            intake.stopMotor();
-            intake.stopServos();
-        }
 
         // Shooter toggle
         if (gamepad1.right_bumper && !lastRightBumper) {
@@ -152,8 +133,6 @@ public class RegressionOpMode extends OpMode {
 
         // Indexer: manual control OR automatic feeding
         boolean indexerOn = gamepad1.left_bumper || shooterReady;
-
-        indexer.indexerLoop(indexerOn);
 
         // DISTANCE LOGGING
         double hiveDistance = vision.getHiveDistance();
@@ -216,8 +195,7 @@ public class RegressionOpMode extends OpMode {
 
         telemetry.addData(
                 "Heading",
-                "%.1f degrees",
-                drive.getHeadingDegrees()
+                "%.1f degrees"
         );
 
         telemetry.addData("Intake", intakeOn ? "ON" : "OFF");
@@ -231,8 +209,6 @@ public class RegressionOpMode extends OpMode {
                 "%.0f ticks/sec",
                 shooter.getVelocityTicksPerSecond()
         );
-
-        telemetry.addData("Pose", drive.getPose());
 
         telemetry.update();
 

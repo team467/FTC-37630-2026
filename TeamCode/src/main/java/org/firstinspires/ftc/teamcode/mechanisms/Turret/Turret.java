@@ -15,7 +15,7 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 public class Turret {
     private Motor turretMotor;
-
+    private MotorEx shooterMotor;
 
    private static final double TICKS_PER_REV = 312;
    private static final double TURRET_GEAR_RATIO = 4.1;
@@ -94,7 +94,18 @@ public class Turret {
         while (angle < -Math.PI) angle += 2.0 * Math.PI;
         return angle;
     }
-        private MotorEx shooterMotor;
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
         private double targetVelocityTPS = 0;
 
         private static final double VELOCITY_TOLERANCE = 75;

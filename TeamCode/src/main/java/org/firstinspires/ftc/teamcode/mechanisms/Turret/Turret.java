@@ -59,7 +59,7 @@ public class Turret {
     public void turnToAngle(double desiredAngleRadians, double angVel) {
         targetAngle = Range.clip(desiredAngleRadians, MIN_ANG, MAX_ANG);
 
-        double currentAngle = getCurrentAngleRadians();
+        double currentAngle = getAim();
         double error = angleWrap(targetAngle - currentAngle);
         double derivative = error - lastError;
         lastError = error;
@@ -69,7 +69,7 @@ public class Turret {
     }
 
     public boolean isTurned(double toleranceDegrees) {
-        double error = Math.abs(angleWrap(targetAngle - getCurrentAngleRadians()));
+        double error = Math.abs(angleWrap(targetAngle - getAim()));
         return error <= Math.toRadians(toleranceDegrees);
     }
 

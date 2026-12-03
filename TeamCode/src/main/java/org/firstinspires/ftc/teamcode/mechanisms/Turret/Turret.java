@@ -22,8 +22,8 @@ public class Turret {
     private double targetVelocityTPS = 0;
     
     private double lastError = 0.0;
-    private double targetAngle = 0.0; // Radians ("Rad")
-    private double virtualDist = 0.0; // Virtual Distance (Inches)
+    private double targetAngleRad = 0.0;
+    private double virtualDistanceInches = 0.0;
 
     public void init(HardwareMap hardwareMap) {
         turretMotor = new Motor(hardwareMap, "turretMotor");
@@ -39,28 +39,28 @@ public class Turret {
         // shooterMotor.setFeedforwardCoefficients();
     }
 
-    public void turnToTarget(double robotX, double robotY, double robotHeading,
-                             double robotVx, double robotVy, double robotOmega,
-                             double targetX, double targetY, double shotSpeed) {
+    public void aimAtFieldTarget(double robotX, double robotY, double robotHeading,
+                                 double robotVx, double robotVy, double robotOmega,
+                                 double targetX, double targetY, double shotSpeed) {
         double distance = Math.hypot(targetX - robotX, targetY - robotY);
         double timeOfFlight = (shotSpeed > 0) ? (distance / shotSpeed) : 0.0;
 
         double virtualX = targetX - (robotVx * timeOfFlight);
         double virtualY = targetY - (robotVy * timeOfFlight);
 
-        virtualDist = Math.hypot(virtualX - robotX, virtualY - robotY);
+        virtualDistanceInches = Math.hypot(virtualX - robotX, virtualY - robotY);
 
         double fieldAngle = Math.atan2(virtualY - robotY, virtualX - robotX);
         double desiredAngle = angleWrap(fieldAngle - robotHeading);
 
-        turnToAngle(desiredAngle, robotOmega);
+        moveToAngle(desiredAngle, robotOmega);
     }
 
-    public void turnToAngle(double desiredAngleRadians, double angVel) {
-        targetAngle = Range.clip(desiredAngleRadians, MIN_ANG, MAX_ANG);
+    public void moveToAngle(double desiredAngleRadians, double angVel) {
+        targetAngleRad = Range.clip(desiredAngleRadians, MIN_ANG, MAX_ANG);
 
         double currentAngle = getCurrentAngleRadians();
-        double error = angleWrap(targetAngle - currentAngle);
+        double error = angleWrap(targetAngleRad - currentAngle);
         double derivative = error - lastError;
         lastError = error;
 
@@ -68,14 +68,16 @@ public class Turret {
         turretMotor.set(Range.clip(power, -1.0, 1.0));
     }
 
-    public boolean isTurned(double toleranceDegrees) {
-        double error = Math.abs(angleWrap(targetAngle - getCurrentAngleRadians()));
+    public boolean isAtTarget(double toleranceDegrees) {
+        double error = Math.abs(angleWrap(targetAngleRad - getCurrentAngleRadians()));
         return error <= Math.toRadians(toleranceDegrees);
     }
 
-    public double getAim() { return turretMotor.getCurrentPosition() / TPRAD; }
+    public double getCurrentAngleRadians() {
+        return turretMotor.getCurrentPosition() / TPRAD;
+    }
 
-    public double virtualDist() { return virtualDist; }
+    public double getVirtualDistance() { return virtualDistanceInches; }
 
     public void stopTurret() { turretMotor.stopMotor(); }
 
@@ -93,38 +95,38 @@ public class Turret {
     }
 
     // Update the velocity controller continuously
-    public void updateShooter() {
+    public void update() {
         if (targetVelocityTPS > 0) { shooterMotor.setVelocity(targetVelocityTPS); }
     }
 
-    public double shooterRPM() {
+    public double getRPM() {
         double cpr = shooterMotor.getCPR();
         if (cpr <= 0) return 0;
         // return Math.abs(shooterMotor.getVelocity()) / cpr * 60.0;
         return shooterMotor.getVelocity() / cpr * 60.0;
     }
 
-    public boolean shooterAtTargetVel() {
+    public boolean isAtTargetVelocity() {
         if (targetVelocityTPS <= 0) return false;
         return Math.abs(Math.abs(shooterMotor.getVelocity()) - targetVelocityTPS) <= velTol;
     }
 
-    public double shooterTargetRPM() {
+    public double getTargetRPM() {
         double cpr = shooterMotor.getCPR();
         if (cpr <= 0) return 0;
         return targetVelocityTPS / cpr / 60.0;
     }
 
-    public double shooterPower() { return shooterMotor.get(); }
+    public double getMotorPower() { return shooterMotor.get(); }
 
-    public double shooterCPR() { return shooterMotor.getCPR(); }
+    public double getCPR() { return shooterMotor.getCPR(); }
 
-    public double shooterMaxTPS() { return shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND; }
+    public double getMaxTicksPerSecond() { return shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND; }
 
     public void stopShooter() {
         targetVelocityTPS = 0;
         shooterMotor.stopMotor();
     }
 
-    public double shooterTPS() { return Math.abs(shooterMotor.getVelocity()); }
+    public double getVelocityTicksPerSecond() { return Math.abs(shooterMotor.getVelocity()); }
 }

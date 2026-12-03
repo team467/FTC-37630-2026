@@ -109,22 +109,18 @@ public class Drive extends SubsystemBase {
             double strafe,
             double rotate
     ) {
+        forward = -forward;
+        strafe = -strafe;
     
-    forward = -forward;
-    strafe = -strafe;
-
-    {
         mecanumDrive.driveFieldCentric(
-                -strafe * DriveConstants.DRIVE_SPEED,
-                forward * DriveConstants.DRIVE_SPEED,
-                -rotate * DriveConstants.TURN_SPEED,
-                getHeadingRadians()
-        );}
+            -strafe * DriveConstants.DRIVE_SPEED,
+            forward * DriveConstants.DRIVE_SPEED,
+            -rotate * DriveConstants.TURN_SPEED,
+            getHeadingRadians()
+        );
     }
 
-    public void stop() {
-        mecanumDrive.stop();
-    }
+    public void stop() { mecanumDrive.stop(); }
 
     public void updateOdometry() {
         double now = System.nanoTime() / 1_000_000_000.0;
@@ -147,38 +143,34 @@ public class Drive extends SubsystemBase {
         lastTimestamp = now;
 
         MecanumDriveWheelSpeeds wheelSpeeds =
-                new MecanumDriveWheelSpeeds(
-                        frontLeftDelta * METERS_PER_TICK / dt,
-                        frontRightDelta * METERS_PER_TICK
-                                * RIGHT_ENCODER_SIGN / dt,
-                        backLeftDelta * METERS_PER_TICK / dt,
-                        backRightDelta * METERS_PER_TICK
-                                * RIGHT_ENCODER_SIGN / dt
-                );
+            new MecanumDriveWheelSpeeds(
+                frontLeftDelta * METERS_PER_TICK / dt,
+                frontRightDelta * METERS_PER_TICK * RIGHT_ENCODER_SIGN / dt,
+                backLeftDelta * METERS_PER_TICK / dt,
+                backRightDelta * METERS_PER_TICK * RIGHT_ENCODER_SIGN / dt
+            );
 
         odometry.updateWithTime(
-                now,
-                getHeadingRotation(),
-                wheelSpeeds
+            now,
+            getHeadingRotation(),
+            wheelSpeeds
         );
     }
 
-    public Pose2d getPose() {
-        return odometry.getPoseMeters();
-    }
+    public Pose2d getPose() { return odometry.getPoseMeters(); }
 
     public void setPose(
-            double xMeters,
-            double yMeters,
-            double headingDegrees
+        double xMeters,
+        double yMeters,
+        double headingDegrees
     ) {
         odometry.resetPosition(
-                new Pose2d(
-                        xMeters,
-                        yMeters,
-                        Rotation2d.fromDegrees(headingDegrees)
-                ),
-                getHeadingRotation()
+            new Pose2d(
+                xMeters,
+                yMeters,
+                Rotation2d.fromDegrees(headingDegrees)
+            ),
+            getHeadingRotation()
         );
 
         resetEncoderTracking();
@@ -203,8 +195,7 @@ public class Drive extends SubsystemBase {
     }
 
     public double getHeadingDegrees() {
-        return imu.getRobotYawPitchRollAngles()
-                .getYaw(AngleUnit.DEGREES);
+        return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
     }
 
     public double getHeadingRadians() {

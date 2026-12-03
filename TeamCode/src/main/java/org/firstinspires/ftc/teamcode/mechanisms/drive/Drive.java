@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
 import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.DRIVE_SPEED;
@@ -23,7 +22,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 
 public class Drive extends SubsystemBase {
-
     private static final double WHEEL_RADIUS_IN = 2.04724;
     private static final double TICKS_PER_REV = 28;
     private static final double GEAR_RATIO = 19.2;

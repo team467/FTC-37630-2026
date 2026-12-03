@@ -12,5 +12,5 @@ public class TurretConstants {
     public static final double kF_chassis = 0.15;
 
     public static final double VELOCITY_TOLERANCE = 75;
-    // public static final double GEAR_RATIO = 19.2;
+    public static final double GEAR_RATIO = 19.2;
 }

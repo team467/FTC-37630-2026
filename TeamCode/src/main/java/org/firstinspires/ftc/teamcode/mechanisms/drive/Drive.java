@@ -1,8 +1,6 @@
-
 package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
-import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.DRIVE_SPEED;
-import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.TURN_SPEED;
+import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -23,20 +21,12 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 
 public class Drive extends SubsystemBase {
-
-    private static final double WHEEL_RADIUS_IN = 2.04724;
-    private static final double TICKS_PER_REV = 28;
-    private static final double GEAR_RATIO = 19.2;
-    private static final double WHEEL_OFFSET_X_IN = 4.961;
-    private static final double WHEEL_OFFSET_Y_IN = 9.670705;
-    private static final boolean RIGHT_MOTORS_IDENTICAL_WIRING = true;
-
     private static final double METERS_PER_TICK =
-            (2.0 * Math.PI * WHEEL_RADIUS_IN * 0.0254)
-                    / (TICKS_PER_REV * GEAR_RATIO);
+            (2.0 * Math.PI * DriveConstants.WHEEL_RADIUS_IN * 0.0254)
+                    / (DriveConstants.TICKS_PER_REV * DriveConstants.GEAR_RATIO);
 
     private static final double RIGHT_ENCODER_SIGN =
-            RIGHT_MOTORS_IDENTICAL_WIRING ? -1.0 : 1.0;
+            DriveConstants.RIGHT_MOTORS_IDENTICAL_WIRING ? -1.0 : 1.0;
 
     private MecanumDrive mecanumDrive;
     private IMU imu;
@@ -91,8 +81,8 @@ public class Drive extends SubsystemBase {
         // Set the current robot direction as field heading zero.
         imu.resetYaw();
 
-        double x = WHEEL_OFFSET_X_IN * 0.0254;
-        double y = WHEEL_OFFSET_Y_IN * 0.0254;
+        double x = DriveConstants.WHEEL_OFFSET_X_IN * 0.0254;
+        double y = DriveConstants.WHEEL_OFFSET_Y_IN * 0.0254;
 
         kinematics = new MecanumDriveKinematics(
                 new Translation2d(x, y),
@@ -119,22 +109,18 @@ public class Drive extends SubsystemBase {
             double strafe,
             double rotate
     ) {
+        forward = -forward;
+        strafe = -strafe;
     
-    forward = -forward;
-    strafe = -strafe;
-
-    {
         mecanumDrive.driveFieldCentric(
-                -strafe * DRIVE_SPEED,
-                forward * DRIVE_SPEED,
-                -rotate * TURN_SPEED,
-                getHeadingRadians()
-        );}
+            -strafe * DriveConstants.DRIVE_SPEED,
+            forward * DriveConstants.DRIVE_SPEED,
+            -rotate * DriveConstants.TURN_SPEED,
+            getHeadingRadians()
+        );
     }
 
-    public void stop() {
-        mecanumDrive.stop();
-    }
+    public void stop() { mecanumDrive.stop(); }
 
     public void updateOdometry() {
         double now = System.nanoTime() / 1_000_000_000.0;
@@ -157,38 +143,34 @@ public class Drive extends SubsystemBase {
         lastTimestamp = now;
 
         MecanumDriveWheelSpeeds wheelSpeeds =
-                new MecanumDriveWheelSpeeds(
-                        frontLeftDelta * METERS_PER_TICK / dt,
-                        frontRightDelta * METERS_PER_TICK
-                                * RIGHT_ENCODER_SIGN / dt,
-                        backLeftDelta * METERS_PER_TICK / dt,
-                        backRightDelta * METERS_PER_TICK
-                                * RIGHT_ENCODER_SIGN / dt
-                );
+            new MecanumDriveWheelSpeeds(
+                frontLeftDelta * METERS_PER_TICK / dt,
+                frontRightDelta * METERS_PER_TICK * RIGHT_ENCODER_SIGN / dt,
+                backLeftDelta * METERS_PER_TICK / dt,
+                backRightDelta * METERS_PER_TICK * RIGHT_ENCODER_SIGN / dt
+            );
 
         odometry.updateWithTime(
-                now,
-                getHeadingRotation(),
-                wheelSpeeds
+            now,
+            getHeadingRotation(),
+            wheelSpeeds
         );
     }
 
-    public Pose2d getPose() {
-        return odometry.getPoseMeters();
-    }
+    public Pose2d getPose() { return odometry.getPoseMeters(); }
 
     public void setPose(
-            double xMeters,
-            double yMeters,
-            double headingDegrees
+        double xMeters,
+        double yMeters,
+        double headingDegrees
     ) {
         odometry.resetPosition(
-                new Pose2d(
-                        xMeters,
-                        yMeters,
-                        Rotation2d.fromDegrees(headingDegrees)
-                ),
-                getHeadingRotation()
+            new Pose2d(
+                xMeters,
+                yMeters,
+                Rotation2d.fromDegrees(headingDegrees)
+            ),
+            getHeadingRotation()
         );
 
         resetEncoderTracking();
@@ -213,8 +195,7 @@ public class Drive extends SubsystemBase {
     }
 
     public double getHeadingDegrees() {
-        return imu.getRobotYawPitchRollAngles()
-                .getYaw(AngleUnit.DEGREES);
+        return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
     }
 
     public double getHeadingRadians() {

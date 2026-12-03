@@ -1,8 +1,11 @@
-package org.firstinspires.ftc.teamcode.mechanisms.Turret
+package org.firstinspires.ftc.teamcode.mechanisms.Turret;
 
 public class TurretConstants {
     public static final double TICKS_PER_REV = 312;
     public static final double TURRET_GEAR_RATIO = 4.1;
+
+    public static final double MIN_ANGLE_RAD = Math.toRadians(-135);
+    public static final double MAX_ANGLE_RAD = Math.toRadians(135);
 
     public static final double kP = 0.8;
     public static final double kD = 0.05;

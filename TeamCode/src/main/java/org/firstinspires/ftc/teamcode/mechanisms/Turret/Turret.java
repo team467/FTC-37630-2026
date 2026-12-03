@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
@@ -32,7 +34,7 @@ public class Turret {
     private double targetAngleRad = 0.0;
     private double virtualDistanceInches = 0.0;
 
-    public void init(HardwareMap hardwareMap) {
+    public void init() {
 
         turretMotor = new Motor(hardwareMap, "turretMotor");
         turretMotor.resetEncoder();
@@ -83,7 +85,7 @@ public class Turret {
         return virtualDistanceInches;
     }
 
-    public void stop() {
+    public void stopTurret() {
         turretMotor.stopMotor();
     }
 
@@ -167,7 +169,7 @@ public class Turret {
             return shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND;
         }
 
-        public void stop() {
+        public void stopshooter() {
             targetVelocityTPS = 0;
             shooterMotor.stopMotor();
         }
@@ -177,5 +179,5 @@ public class Turret {
         }
 
     }
-}
+
 

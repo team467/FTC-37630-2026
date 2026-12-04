@@ -4,6 +4,7 @@ package org.firstinspires.ftc.teamcode.mechanisms.drive;
 import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.DRIVE_SPEED;
 import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.TURN_SPEED;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
@@ -19,8 +20,11 @@ import com.seattlesolvers.solverslib.kinematics.wpilibkinematics.MecanumDriveOdo
 import com.seattlesolvers.solverslib.kinematics.wpilibkinematics.MecanumDriveWheelSpeeds;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
+import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 
 public class Drive extends SubsystemBase {
 
@@ -38,21 +42,25 @@ public class Drive extends SubsystemBase {
     private static final double RIGHT_ENCODER_SIGN =
             RIGHT_MOTORS_IDENTICAL_WIRING ? -1.0 : 1.0;
 
-    private MecanumDrive mecanumDrive;
-    private IMU imu;
-    private MecanumDriveKinematics kinematics;
-    private MecanumDriveOdometry odometry;
+    private MecanumDrive mecanumDrive = null;
+    private IMU imu  = null;
+    private MecanumDriveKinematics kinematics = null;
+    private MecanumDriveOdometry odometry = null;
 
-    private Motor frontLeftMotor;
-    private Motor frontRightMotor;
-    private Motor backLeftMotor;
-    private Motor backRightMotor;
+    private Motor frontLeftMotor = null;
+    private Motor frontRightMotor = null;
+    private Motor backLeftMotor = null;
+    private Motor backRightMotor = null;
 
-    private double lastTimestamp;
-    private double lastFrontLeftTicks;
-    private double lastFrontRightTicks;
-    private double lastBackLeftTicks;
-    private double lastBackRightTicks;
+    private double lastTimestamp = 0;
+    private double lastFrontLeftTicks = 0;
+    private double lastFrontRightTicks = 0;
+    private double lastBackLeftTicks = 0;
+    private double lastBackRightTicks = 0;
+
+    private GoBildaPinpointDriver pinpoint = null;
+
+    public Drive() {}
 
     public void init(HardwareMap hwMap) {
         frontLeftMotor = new Motor(hwMap, "frontLeftMotor");
@@ -66,7 +74,7 @@ public class Drive extends SubsystemBase {
         backRightMotor.setRunMode(Motor.RunMode.VelocityControl);
 
         frontLeftMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
-        frontLeftMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
+        frontRightMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
         backLeftMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
         backRightMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 
@@ -76,6 +84,8 @@ public class Drive extends SubsystemBase {
                 backLeftMotor,
                 backRightMotor
         );
+
+        //mecanumDrive.setRightSideInverted(!RIGHT_MOTORS_IDENTICAL_WIRING);
 
         imu = hwMap.get(IMU.class, "imu");
 
@@ -99,6 +109,9 @@ public class Drive extends SubsystemBase {
                 new Translation2d(-x, -y)
         );
 
+        pinpoint = hwMap.get(GoBildaPinpointDriver.class, "pinpoint");
+        setPose(0, 0, 0);
+
         odometry = new MecanumDriveOdometry(
                 kinematics,
                 getHeadingRotation()
@@ -117,6 +130,10 @@ public class Drive extends SubsystemBase {
             double strafe,
             double rotate
     ) {
+    
+    forward = -forward;
+    strafe = -strafe;
+
         mecanumDrive.driveFieldCentric(
                 -strafe * DRIVE_SPEED,
                 forward * DRIVE_SPEED,
@@ -149,6 +166,8 @@ public class Drive extends SubsystemBase {
         lastBackRightTicks = backRightTicks;
         lastTimestamp = now;
 
+        update();
+
         MecanumDriveWheelSpeeds wheelSpeeds =
                 new MecanumDriveWheelSpeeds(
                         frontLeftDelta * METERS_PER_TICK / dt,
@@ -166,25 +185,8 @@ public class Drive extends SubsystemBase {
         );
     }
 
-    public Pose2d getPose() {
+    public Pose2d getPoseMeters() {
         return odometry.getPoseMeters();
-    }
-
-    public void setPose(
-            double xMeters,
-            double yMeters,
-            double headingDegrees
-    ) {
-        odometry.resetPosition(
-                new Pose2d(
-                        xMeters,
-                        yMeters,
-                        Rotation2d.fromDegrees(headingDegrees)
-                ),
-                getHeadingRotation()
-        );
-
-        resetEncoderTracking();
     }
 
     public void setPose(Pose3D pose) {
@@ -206,8 +208,7 @@ public class Drive extends SubsystemBase {
     }
 
     public double getHeadingDegrees() {
-        return imu.getRobotYawPitchRollAngles()
-                .getYaw(AngleUnit.DEGREES);
+        return pinpoint.getHeading(AngleUnit.DEGREES);
     }
 
     public double getHeadingRadians() {
@@ -216,5 +217,131 @@ public class Drive extends SubsystemBase {
 
     private Rotation2d getHeadingRotation() {
         return Rotation2d.fromDegrees(getHeadingDegrees());
+    }
+
+
+public void driveFieldRelative(
+        double forward,
+        double strafe,
+        double rotate,
+        double headingRadians
+) {
+        forward = -forward;
+        strafe = -strafe;
+
+        mecanumDrive.driveFieldCentric(
+                -strafe * DRIVE_SPEED,
+                forward * DRIVE_SPEED,
+                -rotate * TURN_SPEED,
+                headingRadians
+        );
+    }
+
+    // Pod configuration
+    private static final double X_OFFSET_MM = 0.0;
+    private static final double Y_OFFSET_MM = 0.0;
+
+    // Change this if using swingarm pods.
+    private static final GoBildaPinpointDriver.GoBildaOdometryPods POD_TYPE =
+            GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD;
+
+    public Drive(HardwareMap hardwareMap) {
+
+        pinpoint = hardwareMap.get(
+                GoBildaPinpointDriver.class,
+                "pinpoint"
+        );
+
+        configure();
+    }
+
+    private void configure() {
+
+        // Configure pod mounting positions
+        pinpoint.setOffsets(
+                X_OFFSET_MM,
+                Y_OFFSET_MM,
+                DistanceUnit.MM
+        );
+
+        // Configure pod encoder resolution
+        pinpoint.setEncoderResolution(POD_TYPE);
+
+        // Configure encoder directions
+        pinpoint.setEncoderDirections(
+                GoBildaPinpointDriver.EncoderDirection.FORWARD,
+                GoBildaPinpointDriver.EncoderDirection.FORWARD
+        );
+    }
+
+    public void update() {
+        pinpoint.update();
+    }
+
+    public void reset() {
+        pinpoint.resetPosAndIMU();
+    }
+
+    public void setPose(double x, double y, double heading) {
+        pinpoint.setPosition(
+                new Pose2D(
+                        DistanceUnit.INCH,
+                        x,
+                        y,
+                        AngleUnit.RADIANS,
+                        heading
+                )
+        );
+    }
+
+    public double getX() {
+        return pinpoint.getPosition().getX(DistanceUnit.INCH);
+    }
+
+    public double getY() {
+        return pinpoint.getPosition().getY(DistanceUnit.INCH);
+    }
+
+    public double getHeading() {
+        return pinpoint.getPosition().getHeading(AngleUnit.RADIANS);
+    }
+
+    public Pose2d getPose() {
+
+        return new Pose2d(
+                getX(),
+                getY(),
+                new Rotation2d(getHeading())
+        );
+    }
+
+    public double getVelocityX() {
+        return pinpoint.getVelX(DistanceUnit.INCH);
+    }
+
+    public double getVelocityY() {
+        return pinpoint.getVelY(DistanceUnit.INCH);
+    }
+
+    public double getHeadingVelocity() {
+        return pinpoint.getHeadingVelocity(
+                UnnormalizedAngleUnit.RADIANS
+        );
+    }
+
+    public int getEncoderX() {
+        return pinpoint.getEncoderX();
+    }
+
+    public int getEncoderY() {
+        return pinpoint.getEncoderY();
+    }
+
+    public String getStatus() {
+        return pinpoint.getDeviceStatus().toString();
+    }
+
+    public double getFrequency() {
+        return pinpoint.getFrequency();
     }
 }

@@ -1,6 +1,7 @@
 
 package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
+import com.qualcomm.hardware.bosch.BNO055IMU.AngleUnit;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.Range;
@@ -51,7 +52,8 @@ public class MecanumDriveOpMode extends OpMode {
                 gamepad1.right_stick_x
         );
 
-        telemetry.addData("Odometry pose", drive.getPose());
+        telemetry.addData("Odometry pose", drive.getPoseMeters());
+        telemetry.addData("Heading: ", drive.getHeadingDegrees());
         telemetry.update();
     }
 

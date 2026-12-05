@@ -18,14 +18,9 @@ public class ShooterOpMode extends CommandOpMode {
         shooter = new Shooter(hardwareMap, telemetry);
         driverOp = new GamepadEx(gamepad1);
 
-        // Hold right bumper to spin up, release to stop
+        // Press right bumper to spin up, release to stop
         driverOp.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenHeld(new ShooterRunCommand(shooter, TARGET_RPM));
-    }
-
-    @Override
-    public void run() {
-        super.run();
-        telemetry.update();
+                .whenPressed(shooter.shootAtRPM(TARGET_RPM))
+                .whenReleased(shooter.stop());
     }
 }

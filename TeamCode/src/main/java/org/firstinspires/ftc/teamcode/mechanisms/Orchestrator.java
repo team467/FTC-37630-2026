@@ -18,7 +18,7 @@ public class Orchestrator extends OpMode {
 
     private final Drive drive = new Drive();
     private final Indexer indexer = new Indexer();
-    private Shooter shooter;
+    private final Shooter shooter = new Shooter();
 
     private Vision vision;
     private Intake intake;
@@ -35,7 +35,7 @@ public class Orchestrator extends OpMode {
     public void init() {
         drive.init(hardwareMap);
         indexer.init(hardwareMap, telemetry);
-        shooter = new Shooter(hardwareMap, telemetry);
+        shooter.init(hardwareMap);
 
         intake = new Intake(hardwareMap);
         vision = new Vision(hardwareMap);

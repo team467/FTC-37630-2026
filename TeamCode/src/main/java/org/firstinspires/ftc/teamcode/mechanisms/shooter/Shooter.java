@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.mechanisms.shooter;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
@@ -24,8 +25,8 @@ public class Shooter extends SubsystemBase {
         shooterMotor.setVeloCoefficients(1.1, 0, 0);
     }
 
-    public void shootAtRPM(double rpm) {
-        setVelocityRPM(rpm);
+    public Command shootAtRPM(double rpm) {
+        return runOnce(() -> setVelocityRPM(rpm));
     }
 
     public void setVelocityRPM(double rpm) {
@@ -42,9 +43,11 @@ public class Shooter extends SubsystemBase {
         }
     }
 
-    public void stop() {
-        targetVelocityTPS = 0;
-        shooterMotor.stopMotor();
+    public Command stop() {
+        return runOnce(() -> {
+            targetVelocityTPS = 0;
+            shooterMotor.stopMotor();
+        });
     }
 
     public boolean isAtTargetVelocity() {

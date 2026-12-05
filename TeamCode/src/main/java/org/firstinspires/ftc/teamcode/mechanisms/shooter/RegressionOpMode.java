@@ -54,7 +54,8 @@ public class RegressionOpMode extends OpMode {
     @Override
     public void init() {
 
-        shooter = new Shooter(hardwareMap, telemetry);
+        shooter = new Shooter();
+        shooter.init(hardwareMap);
 
         vision = new Vision(hardwareMap);
 

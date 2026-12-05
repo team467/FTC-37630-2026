@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
@@ -29,21 +30,15 @@ public class MecanumDriveOpMode extends CommandOpMode {
                 () -> driverOp.getRightX()
         ));
 
-        telemetry.addLine("Drive initialized");
-        telemetry.update();
-    }
-
-    @Override
-    public void run() {
-        super.run();
-
         // Correct odometry with AprilTags
-        AprilTagDetection target = vision.getBestDetection();
-        if (target != null) {
-            drive.setPose(target.robotPose);
-        }
+        schedule(new RunCommand(() -> {
+            AprilTagDetection target = vision.getBestDetection();
+            if (target != null) {
+                drive.setPose(target.robotPose);
+            }
+        }));
 
-        telemetry.addData("Odometry pose", drive.getPose());
+        telemetry.addLine("Drive initialized");
         telemetry.update();
     }
 

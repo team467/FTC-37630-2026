@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.mechanisms.indexer;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.CRServo;
 
@@ -20,12 +21,12 @@ public class Indexer extends SubsystemBase {
         windmillServo.set(0);
     }
 
-    public void start() {
-        windmillServo.set(-POWER);
+    public Command start() {
+        return runOnce(() -> windmillServo.set(-POWER));
     }
 
-    public void stop() {
-        windmillServo.set(0);
+    public Command stop() {
+        return runOnce(() -> windmillServo.set(0));
     }
 
     @Override

@@ -91,10 +91,6 @@ public class Drive extends SubsystemBase {
         mecanumDrive.stop();
     }
 
-    public void updateOdometry() {
-        pinpoint.update();
-    }
-
     public void setPose(double x, double y, double headingRadians) {
         pinpoint.setPosition(
                 new Pose2D(
@@ -115,10 +111,6 @@ public class Drive extends SubsystemBase {
         return pinpoint.getPosition().getY(DistanceUnit.INCH);
     }
 
-    public double getHeadingRadians() {
-        return pinpoint.getPosition().getHeading(AngleUnit.RADIANS);
-    }
-
     public double getHeadingDegrees() {
         return pinpoint.getHeading(AngleUnit.DEGREES);
     }
@@ -127,37 +119,15 @@ public class Drive extends SubsystemBase {
         return new Pose2d(
                 getX(),
                 getY(),
-                new Rotation2d(getHeadingRadians())
+                new Rotation2d(getHeadingDegrees())
         );
-    }
-
-    public double getVelocityX() {
-        return pinpoint.getVelX(DistanceUnit.INCH);
-    }
-
-    public double getVelocityY() {
-        return pinpoint.getVelY(DistanceUnit.INCH);
-    }
-
-    public double getHeadingVelocity() {
-        return pinpoint.getHeadingVelocity(
-                org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit.RADIANS
-        );
-    }
-
-    public int getEncoderX() {
-        return pinpoint.getEncoderX();
-    }
-
-    public int getEncoderY() {
-        return pinpoint.getEncoderY();
     }
 
     public String getStatus() {
         return pinpoint.getDeviceStatus().toString();
     }
 
-    public double getFrequency() {
-        return pinpoint.getFrequency();
+    public void periodic() {
+        pinpoint.update();
     }
 }

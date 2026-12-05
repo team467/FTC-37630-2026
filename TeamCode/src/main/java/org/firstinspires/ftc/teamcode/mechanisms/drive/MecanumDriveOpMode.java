@@ -16,7 +16,6 @@ public class MecanumDriveOpMode extends OpMode {
 
     @Override
     public void loop() {
-        drive.periodic();
 
         drive.driveFieldRelative(
                 -gamepad1.left_stick_y,

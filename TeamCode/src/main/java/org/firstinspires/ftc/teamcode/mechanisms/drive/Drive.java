@@ -103,23 +103,19 @@ public class Drive extends SubsystemBase {
         );
     }
 
-    public double getX() {
-        return pinpoint.getPosition().getX(DistanceUnit.INCH);
-    }
-
-    public double getY() {
-        return pinpoint.getPosition().getY(DistanceUnit.INCH);
-    }
-
     public double getHeadingDegrees() {
         return pinpoint.getHeading(AngleUnit.DEGREES);
     }
 
+    public double getHeadingRadians() {
+        return pinpoint.getPosition().getHeading(AngleUnit.RADIANS);
+    }
+
     public Pose2d getPose() {
         return new Pose2d(
-                getX(),
-                getY(),
-                new Rotation2d(getHeadingDegrees())
+                pinpoint.getPosition().getX(DistanceUnit.INCH),
+                pinpoint.getPosition().getY(DistanceUnit.INCH),
+                new Rotation2d(getHeadingRadians())
         );
     }
 
@@ -127,6 +123,7 @@ public class Drive extends SubsystemBase {
         return pinpoint.getDeviceStatus().toString();
     }
 
+    @Override
     public void periodic() {
         pinpoint.update();
     }

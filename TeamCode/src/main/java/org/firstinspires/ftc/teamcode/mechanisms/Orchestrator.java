@@ -3,143 +3,77 @@ package org.firstinspires.ftc.teamcode.mechanisms;
 
 import static org.firstinspires.ftc.teamcode.mechanisms.shooter.ShooterConstants.TARGET_RPM;
 
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.RunCommand;
+import com.seattlesolvers.solverslib.command.button.Trigger;
+import com.seattlesolvers.solverslib.gamepad.GamepadEx;
+import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
+import org.firstinspires.ftc.teamcode.mechanisms.drive.DriveCommand;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
-@TeleOp (name = "Orchestrator")
-public class Orchestrator extends OpMode {
+@TeleOp(name = "Orchestrator")
+public class Orchestrator extends CommandOpMode {
 
-    private final Drive drive = new Drive();
-    private final Indexer indexer = new Indexer();
-    private final Shooter shooter = new Shooter();
-
-    private Vision vision;
+    private Drive drive;
+    private Indexer indexer;
+    private Shooter shooter;
     private Intake intake;
+    private Vision vision;
 
-    private boolean intakeOn = false;
-    private boolean lastA = false;
-
-    private boolean shooterOn = false;
-    private boolean lastRightBumper = false;
-
-    private static final double SHOOTER_TOLERANCE_RPM = 75;
+    private GamepadEx driverOp;
 
     @Override
-    public void init() {
+    public void initialize() {
+        drive = new Drive();
         drive.init(hardwareMap);
-        indexer.init(hardwareMap, telemetry);
-        shooter.init(hardwareMap);
 
-        intake = new Intake(hardwareMap);
+        indexer = new Indexer(hardwareMap, telemetry);
+        shooter = new Shooter(hardwareMap, telemetry);
+        intake = new Intake(hardwareMap, telemetry);
         vision = new Vision(hardwareMap);
 
-        telemetry.addLine("SuperOpMode initialized");
-        telemetry.update();
-    }
+        driverOp = new GamepadEx(gamepad1);
 
-    @Override
-    public void loop() {
+        // Sticks: field-centric drive
+        drive.setDefaultCommand(new DriveCommand(
+                drive,
+                () -> driverOp.getLeftY(),
+                () -> -driverOp.getLeftX(),
+                () -> driverOp.getRightX()
+        ));
 
-        // Vision
-        AprilTagDetection target = vision.getBestDetection();
-
-        if (target != null) {
-            drive.setPose(target.robotPose);
-        }
-
-        // Field-centric driving
-        drive.driveFieldRelative(
-                -gamepad1.left_stick_y,
-                -gamepad1.left_stick_x,
-                gamepad1.right_stick_x
-        );
-
-        // Intake toggle (press detection)
-        if (gamepad1.a && !lastA) {
-            intakeOn = !intakeOn;
-        }
-
-        lastA = gamepad1.a;
-
-        if (intakeOn) {
-            intake.runMotor();
-            intake.runServos();
-        } else {
-            intake.stopMotor();
-            intake.stopServos();
-        }
-
-        // Shooter toggle (press detection)
-        if (gamepad1.right_bumper) {
-            shooterOn = !shooterOn;
-
-            if (shooterOn) {
-                shooter.shootAtRPM(TARGET_RPM);
-            } else {
-                shooter.stop();
+        // Correct odometry with AprilTags
+        schedule(new RunCommand(() -> {
+            AprilTagDetection target = vision.getBestDetection();
+            if (target != null) {
+                drive.setPose(target.robotPose);
             }
-        }
+        }));
 
-        if (shooterOn) {
-            shooter.update();
-        }
+        // A: toggle intake
+        driverOp.getGamepadButton(GamepadKeys.Button.A)
+                .toggleWhenPressed(intake.start(), intake.stop());
 
+        // Right bumper: toggle shooter
+        driverOp.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
+                .toggleWhenPressed(shooter.shootAtRPM(TARGET_RPM), shooter.stop());
 
-        lastRightBumper = gamepad1.right_bumper;
-
-        // Shooter readiness
-        double currentRPM = shooter.getRPM();
-
-        boolean shooterReady =
-                shooterOn &&
-                        Math.abs(currentRPM - TARGET_RPM) <= SHOOTER_TOLERANCE_RPM;
-
-        // Indexer: manual control OR automatic feeding
-        boolean indexerOn = gamepad1.left_bumper || shooterReady;
-
-        // Only ONE indexer command per loop
-        indexer.indexerLoop(indexerOn);
-
-        // Telemetry
-        telemetry.addData("Drive Mode", "FIELD CENTRIC");
-
-        telemetry.addData(
-                "Heading",
-                "%.1f degrees",
-                drive.getHeadingDegrees()
-        );
-
-        telemetry.addData("Intake", intakeOn ? "ON" : "OFF");
-        telemetry.addData("Shooter", shooterOn ? "ON" : "OFF");
-        telemetry.addData("Shooter Ready", shooterReady);
-        telemetry.addData("Indexer", indexerOn ? "ON" : "OFF");
-
-        telemetry.addData("Shooter RPM", "%.0f RPM", currentRPM);
-
-        telemetry.addData(
-                "Shooter Velocity",
-                "%.0f ticks/sec",
-                shooter.getVelocityTicksPerSecond()
-        );
-
-        telemetry.addData("Pose", drive.getPose());
-
-        telemetry.update();
+        // Indexer: runs while left bumper is held or once the shooter is up to speed
+        new Trigger(() -> driverOp.getButton(GamepadKeys.Button.LEFT_BUMPER)
+                || shooter.isAtTargetVelocity())
+                .whenActive(indexer.start())
+                .whenInactive(indexer.stop());
     }
 
     @Override
-    public void stop() {
-        drive.stop();
-        intake.stopMotor();
-        intake.stopServos();
-        indexer.indexerLoop(false);
-        shooter.stop();
+    public void end() {
+        vision.close();
     }
 }

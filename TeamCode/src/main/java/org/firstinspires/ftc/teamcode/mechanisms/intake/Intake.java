@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.mechanisms.intake;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.CRServo;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
@@ -29,14 +30,18 @@ public class Intake extends SubsystemBase {
         rightIntakeServo = new CRServo(hardwareMap, IntakeConstants.rightServoName);
     }
 
-    public void start() {
-        runMotor();
-        runServos();
+    public Command start() {
+        return runOnce(() -> {
+            runMotor();
+            runServos();
+        });
     }
 
-    public void stop() {
-        stopMotor();
-        stopServos();
+    public Command stop() {
+        return runOnce(() -> {
+            stopMotor();
+            stopServos();
+        });
     }
 
     public void runMotor() {

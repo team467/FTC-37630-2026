@@ -18,12 +18,6 @@ public class IntakeOpMode extends CommandOpMode {
 
         // Press A to toggle intake on/off
         driverOp.getGamepadButton(GamepadKeys.Button.A)
-                .toggleWhenPressed(new IntakeRunCommand(intake));
-    }
-
-    @Override
-    public void run() {
-        super.run();
-        telemetry.update();
+                .toggleWhenPressed(intake.start(), intake.stop());
     }
 }

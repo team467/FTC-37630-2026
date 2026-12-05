@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
 import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.DRIVE_SPEED;
@@ -15,7 +16,6 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
 public class Drive extends SubsystemBase {
 
@@ -36,7 +36,6 @@ public class Drive extends SubsystemBase {
     public Drive() {}
 
     public void init(HardwareMap hardwareMap) {
-
         frontLeftMotor = new Motor(hardwareMap, "frontLeftMotor");
         frontRightMotor = new Motor(hardwareMap, "frontRightMotor");
         backLeftMotor = new Motor(hardwareMap, "backLeftMotor");
@@ -72,7 +71,7 @@ public class Drive extends SubsystemBase {
                 GoBildaPinpointDriver.EncoderDirection.FORWARD
         );
 
-        setPose(0, 0, 0);
+        pinpoint.resetPosAndIMU();
     }
 
     public void driveFieldRelative(
@@ -80,15 +79,11 @@ public class Drive extends SubsystemBase {
             double strafe,
             double rotate
     ) {
-        forward = -forward;
-        strafe = -strafe;
-
         mecanumDrive.driveFieldCentric(
-                -strafe * DRIVE_SPEED,
+                strafe * DRIVE_SPEED,
                 forward * DRIVE_SPEED,
-                -rotate * TURN_SPEED,
+                rotate * TURN_SPEED,
                 getHeadingDegrees()
-                //getHeadingRadians()
         );
     }
 
@@ -109,14 +104,6 @@ public class Drive extends SubsystemBase {
                         AngleUnit.RADIANS,
                         headingRadians
                 )
-        );
-    }
-
-    public void setPose(Pose3D pose) {
-        setPose(
-                pose.getPosition().x / 0.0254,
-                pose.getPosition().y / 0.0254,
-                pose.getOrientation().getYaw(AngleUnit.RADIANS)
         );
     }
 

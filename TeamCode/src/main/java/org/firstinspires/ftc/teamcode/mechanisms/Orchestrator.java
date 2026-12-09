@@ -51,12 +51,13 @@ public class Orchestrator extends OpMode {
         AprilTagDetection target = vision.getBestDetection();
 
         if (target != null) {
-            drive.setPose(target.robotPose);
+            // TODO: uncomment the below and make it build
+//            drive.setPose(target.robotPose);
         }
 
         // Field-centric driving
         drive.driveFieldRelative(
-                -gamepad1.left_stick_y,
+                gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
                 gamepad1.right_stick_x
         );

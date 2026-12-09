@@ -17,10 +17,12 @@ public class MecanumDriveOpMode extends OpMode {
     @Override
     public void loop() {
 
+        telemetry.addData("Device ID", drive.getDeviceID());
+
         drive.driveFieldRelative(
-                -gamepad1.left_stick_y,
+                gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
-                gamepad1.right_stick_x
+                -gamepad1.right_stick_x
         );
 
         telemetry.addData("Heading", drive.getHeadingDegrees());

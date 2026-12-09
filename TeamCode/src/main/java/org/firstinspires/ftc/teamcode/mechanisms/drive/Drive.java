@@ -19,8 +19,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 public class Drive extends SubsystemBase {
 
-    private static final double X_OFFSET_MM = 0.0;
-    private static final double Y_OFFSET_MM = 0.0;
+    private static final double X_OFFSET_MM = 0;
+    private static final double Y_OFFSET_MM = 0;
 
     private static final GoBildaPinpointDriver.GoBildaOdometryPods POD_TYPE =
             GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD;
@@ -75,16 +75,22 @@ public class Drive extends SubsystemBase {
     }
 
     public void driveFieldRelative(
-            double forward,
-            double strafe,
-            double rotate
+        double forward,
+        double strafe,
+        double rotate
     ) {
-        mecanumDrive.driveFieldCentric(
-                strafe * DRIVE_SPEED,
-                forward * DRIVE_SPEED,
-                rotate * TURN_SPEED,
-                getHeadingDegrees()
-        );
+    pinpoint.update();
+    double heading = pinpoint.getHeading(AngleUnit.DEGREES);
+    mecanumDrive.driveFieldCentric(
+            strafe * DRIVE_SPEED,
+            forward * DRIVE_SPEED,
+            rotate * TURN_SPEED,
+            heading
+    );
+    }
+
+    public int getDeviceID() {
+        return pinpoint.getDeviceID();
     }
 
     public void stop() {

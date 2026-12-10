@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
+import static com.sun.tools.javac.jvm.ByteCodes.error;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
+import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 public class Turret {
@@ -17,9 +19,11 @@ public class Turret {
 
     private static final double kP = 0.8;
     private static final double kD = 0.05;
+    private static final double kI = 0;
     private static final double kF_chassis = 0.15;
-
+    PIDFController pidf = new PIDFController(kP, kI, kD, kF_chassis);
     private double lastError = 0.0;
+    private double integralSum = 0.0;
     private double targetAngleRad = 0.0;
     private double virtualDistanceInches = 0.0;
 
@@ -30,7 +34,7 @@ public class Turret {
         turretMotor.setRunMode(Motor.RunMode.RawPower);
         turretMotor.setRunMode(Motor.RunMode.PositionControl);
         turretMotor.setPositionCoefficient(0.05);  // tune this value
-        turretMotor.setPositionTolerance(13.6);    // allowed error
+        turretMotor.setPositionTolerance(5);    // allowed error
         turretMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
         // turretMotor.setInverted(true);
 
@@ -55,6 +59,13 @@ public class Turret {
         moveToAngle(desiredAngle, robotOmega);
     }
 
+    {
+        if (Math.abs(error) < Math.toRadians(5)) {
+            integralSum += error;
+        } else {
+            integralSum = 0;
+        }
+    }
     public void moveToAngle(double desiredAngleRadians, double robotOmega) {
         targetAngleRad = Range.clip(desiredAngleRadians, MIN_ANGLE_RAD, MAX_ANGLE_RAD);
 
@@ -62,9 +73,12 @@ public class Turret {
         double error = angleWrap(targetAngleRad - currentAngle);
         double derivative = error - lastError;
         lastError = error;
+integralSum = Range.clip(integralSum + error, -MAX_I_SUM, MAX_I_SUM);
+        lastError = error;
+        double power = (error * kP)+(integralSum * kI) + (derivative * kD) - (robotOmega * kF_chassis);
+        turretMotor.set(Range.clip(power, -1.0, 1.0));
+        // SolversLib uses .set();
 
-        double power = (error * kP) + (derivative * kD) - (robotOmega * kF_chassis);
-        turretMotor.set(Range.clip(power, -1.0, 1.0)); // SolversLib uses .set()
     }
 
     public boolean isAtTarget(double toleranceDegrees) {

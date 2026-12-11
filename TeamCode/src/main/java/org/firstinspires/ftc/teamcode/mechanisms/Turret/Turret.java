@@ -27,18 +27,16 @@ public class Turret {
     private double targetAngleRad = 0.0;
     private double virtualDistanceInches = 0.0;
     private static final double MAX_I_SUM = 1.0;
+public void moveTurret(){
     PIDFController pidf = new PIDFController(kP, kI, kD, kF_chassis);
     pidf.setSetPoint(1200);
-    double output = pidf.calculate(
-            turretMotor.getCurrentPosition(), setpoint
-    );
-    while (!PIDFController.atSetPoint()) {
-        double output = PIDFController.calculate(
-                turretMotor.getCurrentPosition()  // the measured value
-        );
-        turretMotor.setVelocity(output);
+    while (!pidf.atSetPoint()) {
+        double output = pidf.calculate(turretMotor.getCurrentPosition());
+        turretMotor.set(output);
     }
-turretMotor.stopMotor();
+    turretMotor.stopMotor();
+    }
+
 
     public void init() {
 

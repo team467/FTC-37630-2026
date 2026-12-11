@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.mechanisms.indexer;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -16,7 +15,8 @@ public class IndexerOpMode extends OpMode {
 
     @Override
     public void loop() {
-        indexer.indexerLoop(gamepad1.x);
+        // Press X for forward treadmill, B for reverse treadmill
+        indexer.indexerLoop(gamepad1.x, gamepad1.b);
         telemetry.update();
     }
 }

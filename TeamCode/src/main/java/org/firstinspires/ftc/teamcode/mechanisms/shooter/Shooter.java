@@ -26,7 +26,7 @@ public class Shooter extends SubsystemBase {
     }
 
     public Command shootAtRPM(double rpm) {
-        return runOnce(() -> setVelocityRPM(rpm));
+        return run(() -> setVelocityRPM(rpm));
     }
 
     public void setVelocityRPM(double rpm) {
@@ -44,7 +44,7 @@ public class Shooter extends SubsystemBase {
     }
 
     public Command stop() {
-        return runOnce(() -> {
+        return run(() -> {
             targetVelocityTPS = 0;
             shooterMotor.stopMotor();
         });

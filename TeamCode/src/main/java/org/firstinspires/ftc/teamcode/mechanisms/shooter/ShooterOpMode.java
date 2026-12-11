@@ -23,4 +23,10 @@ public class ShooterOpMode extends CommandOpMode {
                 .whenPressed(shooter.shootAtRPM(TARGET_RPM))
                 .whenReleased(shooter.stop());
     }
+
+    @Override
+    public void run() {
+        super.run();
+        telemetry.update();
+    }
 }

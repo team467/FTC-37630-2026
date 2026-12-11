@@ -22,11 +22,11 @@ public class Indexer extends SubsystemBase {
     }
 
     public Command start() {
-        return runOnce(() -> windmillServo.set(-POWER));
+        return run(() -> windmillServo.set(-POWER));
     }
 
     public Command stop() {
-        return runOnce(() -> windmillServo.set(0));
+        return run(() -> windmillServo.set(0));
     }
 
     @Override

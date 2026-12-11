@@ -73,6 +73,12 @@ public class Orchestrator extends CommandOpMode {
     }
 
     @Override
+    public void run() {
+        super.run();
+        telemetry.update();
+    }
+
+    @Override
     public void end() {
         vision.close();
     }

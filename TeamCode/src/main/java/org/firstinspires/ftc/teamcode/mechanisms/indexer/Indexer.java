@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.mechanisms.indexer;
 
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -7,26 +6,54 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class Indexer {
 
-    private CRServo windmillServo;
+    private CRServo treadmillServo;
     private Telemetry telemetry;
-
-    private static final double POWER = -1.0;
 
     public void init(HardwareMap hwMap, Telemetry telemetry) {
         this.telemetry = telemetry;
 
-        windmillServo = hwMap.get(CRServo.class, "windmillServo");
-        windmillServo.setPower(0);
+        treadmillServo = hwMap.get(CRServo.class, IndexerConstants.treadmillServoName);
+        treadmillServo.setPower(0);
+    }
+
+    public void setPower(double power) {
+        treadmillServo.setPower(power);
+    }
+
+    public void forward() {
+        treadmillServo.setPower(IndexerConstants.treadmillPower);
+    }
+
+    public void reverse() {
+        treadmillServo.setPower(IndexerConstants.treadmillReversePower);
+    }
+
+    public void stop() {
+        treadmillServo.setPower(0);
     }
 
     public void indexerLoop(boolean on) {
         if (on) {
-            windmillServo.setPower(POWER);
+            forward();
         } else {
-            windmillServo.setPower(0);
+            stop();
         }
 
         telemetry.addData("Indexer Running", on);
-        telemetry.addData("Indexer Power", windmillServo.getPower());
+        telemetry.addData("Indexer Power", treadmillServo.getPower());
+    }
+
+    public void indexerLoop(boolean forward, boolean reverse) {
+        if (forward) {
+            forward();
+            telemetry.addData("Indexer State", "FORWARD");
+        } else if (reverse) {
+            reverse();
+            telemetry.addData("Indexer State", "REVERSE");
+        } else {
+            stop();
+            telemetry.addData("Indexer State", "STOPPED");
+        }
+        telemetry.addData("Indexer Power", treadmillServo.getPower());
     }
 }

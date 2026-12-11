@@ -31,14 +31,14 @@ public class Intake extends SubsystemBase {
     }
 
     public Command start() {
-        return runOnce(() -> {
+        return run(() -> {
             runMotor();
             runServos();
         });
     }
 
     public Command stop() {
-        return runOnce(() -> {
+        return run(() -> {
             stopMotor();
             stopServos();
         });

@@ -21,4 +21,10 @@ public class IndexerOpMode extends CommandOpMode {
                 .whenPressed(indexer.start())
                 .whenReleased(indexer.stop());
     }
+
+    @Override
+    public void run() {
+        super.run();
+        telemetry.update();
+    }
 }

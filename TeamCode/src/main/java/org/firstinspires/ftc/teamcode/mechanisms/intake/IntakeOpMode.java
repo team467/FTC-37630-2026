@@ -1,48 +1,29 @@
 package org.firstinspires.ftc.teamcode.mechanisms.intake;
 
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.gamepad.GamepadEx;
+import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 @TeleOp(name = "Intake OpMode")
-public class IntakeOpMode extends OpMode {
+public class IntakeOpMode extends CommandOpMode {
+
     private Intake intake;
-
-    private boolean motorOn = false;
-    private boolean servosOn = false;
-
-    private boolean lastA = false;
+    private GamepadEx driverOp;
 
     @Override
-    public void init() {
-        intake = new Intake(hardwareMap);
+    public void initialize() {
+        intake = new Intake(hardwareMap, telemetry);
+        driverOp = new GamepadEx(gamepad1);
+
+        // Press A to toggle intake on/off
+        driverOp.getGamepadButton(GamepadKeys.Button.A)
+                .toggleWhenPressed(intake.start(), intake.stop());
     }
 
     @Override
-    public void loop() {
-        boolean a = gamepad1.a;
-
-        if (a && !lastA) {
-            motorOn = !motorOn;
-
-            servosOn = !servosOn;
-        }
-
-        lastA = a;
-
-        if (motorOn) {
-            intake.runMotor();
-        } else {
-            intake.stopMotor();
-        }
-
-        if (servosOn) {
-            intake.runServos();
-        } else {
-            intake.reverseServos();
-        }
-
-        telemetry.addData("Motor On", motorOn);
-        telemetry.addData("Servos On", servosOn);
+    public void run() {
+        super.run();
         telemetry.update();
     }
 }

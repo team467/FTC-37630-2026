@@ -21,11 +21,24 @@ public class Turret {
     private static final double kD = 0.05;
     private static final double kI = 0;
     private static final double kF_chassis = 0.15;
-    PIDFController pidf = new PIDFController(kP, kI, kD, kF_chassis);
+
     private double lastError = 0.0;
     private double integralSum = 0.0;
     private double targetAngleRad = 0.0;
     private double virtualDistanceInches = 0.0;
+    private static final double MAX_I_SUM = 1.0;
+    PIDFController pidf = new PIDFController(kP, kI, kD, kF_chassis);
+    pidf.setSetPoint(1200);
+    double output = pidf.calculate(
+            turretMotor.getCurrentPosition(), setpoint
+    );
+    while (!PIDFController.atSetPoint()) {
+        double output = PIDFController.calculate(
+                turretMotor.getCurrentPosition()  // the measured value
+        );
+        turretMotor.setVelocity(output);
+    }
+turretMotor.stopMotor();
 
     public void init() {
 

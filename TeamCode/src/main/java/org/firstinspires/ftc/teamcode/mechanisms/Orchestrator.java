@@ -5,6 +5,7 @@ import static org.firstinspires.ftc.teamcode.mechanisms.shooter.ShooterConstants
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
@@ -17,7 +18,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 public class Orchestrator extends OpMode {
 
     private final Drive drive = new Drive();
-    private final Indexer indexer = new Indexer();
+    private Indexer indexer;
     private final Shooter shooter = new Shooter();
 
     private Vision vision;
@@ -29,12 +30,14 @@ public class Orchestrator extends OpMode {
     private boolean shooterOn = false;
     private boolean lastRightBumper = false;
 
+    private boolean indexerRunning = false;
+
     private static final double SHOOTER_TOLERANCE_RPM = 75;
 
     @Override
     public void init() {
         drive.init(hardwareMap);
-        indexer.init(hardwareMap, telemetry);
+        indexer = new Indexer(hardwareMap, telemetry);
         shooter.init(hardwareMap);
 
         intake = new Intake(hardwareMap);
@@ -106,7 +109,12 @@ public class Orchestrator extends OpMode {
         boolean indexerOn = gamepad1.left_bumper || shooterReady;
 
         // Only ONE indexer command per loop
-        indexer.indexerLoop(indexerOn);
+        if (indexerOn != indexerRunning) {
+            (indexerOn ? indexer.start() : indexer.stop()).schedule();
+            indexerRunning = indexerOn;
+        }
+
+        CommandScheduler.getInstance().run();
 
         // Telemetry
         telemetry.addData("Drive Mode", "FIELD CENTRIC");
@@ -140,7 +148,9 @@ public class Orchestrator extends OpMode {
         drive.stop();
         intake.stopMotor();
         intake.stopServos();
-        indexer.indexerLoop(false);
+        indexer.stop().schedule();
+        CommandScheduler.getInstance().run();
+        CommandScheduler.getInstance().cancelAll();
         shooter.stop();
     }
 }

@@ -173,6 +173,7 @@ public void PositionPIDF() {
         return shooterMotor.getCPR();
     }
 
+
     public double getMaxTicksPerSecond() {
         return shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND;
     }

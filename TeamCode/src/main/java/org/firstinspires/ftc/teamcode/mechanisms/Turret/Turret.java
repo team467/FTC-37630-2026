@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 public class Turret {
-
     private MotorEx turretMotor;
     private MotorEx shooterMotor;
     private double targetVelocityTPS = 0;

@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -15,11 +16,6 @@ public class MecanumDriveOpMode extends OpMode {
 
     @Override
     public void loop() {
-        drive.setDrivePID(
-                DriveConstants.DRIVE_KP,
-                DriveConstants.DRIVE_KI,
-                DriveConstants.DRIVE_KD
-        );
 
         telemetry.addData("Device ID", drive.getDeviceID());
 
@@ -28,7 +24,7 @@ public class MecanumDriveOpMode extends OpMode {
                 -gamepad1.left_stick_x,
                 -gamepad1.right_stick_x
         );
-
+        
         telemetry.addData("Heading", drive.getHeadingDegrees());
         telemetry.addData("Pose", drive.getPose());
         telemetry.addData("Pinpoint Status", drive.getStatus());

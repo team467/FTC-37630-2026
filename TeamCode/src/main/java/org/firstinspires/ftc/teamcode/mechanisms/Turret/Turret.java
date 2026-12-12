@@ -4,11 +4,13 @@ import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.har
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.controller.PIDFController;
-import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 public class Turret {
-    private Motor turretMotor;
+    private MotorEx turretMotor;
     private MotorEx shooterMotor;
+    private double targetVelocityTPS = 0;
+    private static final double VELOCITY_TOLERANCE = 75;
+    private static final double GEAR_RATIO = 19.2;
 
     private static final double TICKS_PER_REV = 312;
     private static final double TURRET_GEAR_RATIO = 4.1;
@@ -20,38 +22,41 @@ public class Turret {
     private static final double kP = 0.8;
     private static final double kD = 0.05;
     private static final double kI = 0;
-    private static final double kF_chassis = 0.15;
+    private static final double kF_Chassis = 0.15;
 
     private double lastError = 0.0;
     private double integralSum = 0.0;
     private double targetAngleRad = 0.0;
     private double virtualDistanceInches = 0.0;
     private static final double MAX_I_SUM = 1.0;
-public void moveTurret(){
-    PIDFController pidf = new PIDFController(kP, kI, kD, kF_chassis);
+public void PositionPIDF() {
+    PIDFController pidf;
+    pidf = new PIDFController(kP, kI, kD, kF_Chassis);
     pidf.setSetPoint(1200);
-    while (!pidf.atSetPoint()) {
-        double output = pidf.calculate(turretMotor.getCurrentPosition());
-        turretMotor.set(output);
-    }
     turretMotor.stopMotor();
     }
 
 
     public void init() {
 
-        turretMotor = new Motor(hardwareMap, "turretMotor");
+        turretMotor = new MotorEx(hardwareMap, "turretMotor");
         turretMotor.resetEncoder();
-        turretMotor.setRunMode(Motor.RunMode.RawPower);
-        turretMotor.setRunMode(Motor.RunMode.PositionControl);
+
+        turretMotor.setRunMode(MotorEx.RunMode.PositionControl);
         turretMotor.setPositionCoefficient(0.05);  // tune this value
         turretMotor.setPositionTolerance(5);    // allowed error
-        turretMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
+        turretMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
         // turretMotor.setInverted(true);
 
         while (!turretMotor.atTargetPosition())
             turretMotor.set(0.75);
         turretMotor.stopMotor();
+        shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
+
+        shooterMotor.setRunMode(MotorEx.RunMode.VelocityControl);
+        shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
+        shooterMotor.setVeloCoefficients(1.1, 0, 0);
+//        shooterMotor.setFeedforwardCoefficients();
         }
     public void aimAtFieldTarget(double robotX, double robotY, double robotHeading,
                                  double robotVx, double robotVy, double robotOmega,
@@ -77,16 +82,15 @@ public void moveTurret(){
             integralSum = 0;
         }
     }
-    public void moveToAngle(double desiredAngleRadians, double robotOmega) {
+    public
+    void moveToAngle(double desiredAngleRadians, double robotOmega) {
+        PIDFController pidf;
+        pidf = new PIDFController(kP, kI, kD, kF_Chassis);
         targetAngleRad = Range.clip(desiredAngleRadians, MIN_ANGLE_RAD, MAX_ANGLE_RAD);
-
         double currentAngle = getCurrentAngleRadians();
-        double error = angleWrap(targetAngleRad - currentAngle);
-        double derivative = error - lastError;
-        lastError = error;
-integralSum = Range.clip(integralSum + error, -MAX_I_SUM, MAX_I_SUM);
-        lastError = error;
-        double power = (error * kP)+(integralSum * kI) + (derivative * kD) - (robotOmega * kF_chassis);
+        double pidfPower = pidf.calculate(currentAngle, targetAngleRad);
+        double power = pidfPower - (robotOmega * kF_Chassis);
+        turretMotor.set(Range.clip(power, -1.0, 1.0));
         turretMotor.set(Range.clip(power, -1.0, 1.0));
         // SolversLib uses .set();
 
@@ -114,18 +118,10 @@ integralSum = Range.clip(integralSum + error, -MAX_I_SUM, MAX_I_SUM);
         while (angle < -Math.PI) angle += 2.0 * Math.PI;
         return angle;
     }
-    private double targetVelocityTPS = 0;
-    private static final double VELOCITY_TOLERANCE = 75;
-    private static final double GEAR_RATIO = 19.2;
 
-    public void init(HardwareMap hardwareMap) {
-        shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
 
-        shooterMotor.setRunMode(Motor.RunMode.VelocityControl);
-        shooterMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.FLOAT);
-        shooterMotor.setVeloCoefficients(1.1, 0, 0);
-//        shooterMotor.setFeedforwardCoefficients();
-    }
+
+
     public void shootAtRPM(double rpm) {
         setVelocityRPM(rpm);
     }

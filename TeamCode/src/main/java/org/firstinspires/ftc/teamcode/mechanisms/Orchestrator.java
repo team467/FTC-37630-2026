@@ -48,9 +48,13 @@ public class Orchestrator extends CommandOpMode {
 
         // TODO: use vision.getBestDetection() to correct the drive pose
 
-        // A: toggle intake
+        // A: toggle intake motor
         driverOp.getGamepadButton(GamepadKeys.Button.A)
-                .toggleWhenPressed(intake.start(), intake.stop());
+                .toggleWhenPressed(intake.startMotor(), intake.stopMotor());
+
+        // B: toggle intake servos
+        driverOp.getGamepadButton(GamepadKeys.Button.B)
+                .toggleWhenPressed(intake.startServos(), intake.stopServos());
 
         // Right bumper: toggle shooter
         driverOp.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)

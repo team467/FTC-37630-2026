@@ -15,11 +15,6 @@ public class Intake extends SubsystemBase {
     private final CRServo rightIntakeServo;
     private final Telemetry telemetry;
 
-    // Used by Orchestrator / RegressionOpMode
-    public Intake(HardwareMap hardwareMap) {
-        this(hardwareMap, null);
-    }
-
     public Intake(HardwareMap hardwareMap, Telemetry telemetry) {
         this.telemetry = telemetry;
 
@@ -32,45 +27,22 @@ public class Intake extends SubsystemBase {
 
     public Command start() {
         return run(() -> {
-            runMotor();
-            runServos();
+            intakeMotor.set(IntakeConstants.motorPower);
+            leftIntakeServo.set(IntakeConstants.servoPower);
+            rightIntakeServo.set(-IntakeConstants.servoPower);
         });
     }
 
     public Command stop() {
         return run(() -> {
-            stopMotor();
-            stopServos();
+            intakeMotor.stopMotor();
+            leftIntakeServo.set(0);
+            rightIntakeServo.set(0);
         });
-    }
-
-    public void runMotor() {
-        intakeMotor.set(IntakeConstants.motorPower);
-    }
-
-    public void stopMotor() {
-        intakeMotor.stopMotor();
-    }
-
-    public void runServos() {
-        leftIntakeServo.set(IntakeConstants.servoPower);
-        rightIntakeServo.set(-IntakeConstants.servoPower);
-    }
-
-    public void stopServos() {
-        leftIntakeServo.set(0);
-        rightIntakeServo.set(0);
-    }
-
-    public void reverseServos() {
-        leftIntakeServo.set(IntakeConstants.servoReversePower);
-        rightIntakeServo.set(IntakeConstants.servoReversePower);
     }
 
     @Override
     public void periodic() {
-        if (telemetry == null) return;
-
         telemetry.addData("Intake Motor Power", intakeMotor.get());
         telemetry.addData("Intake Left Servo", leftIntakeServo.get());
         telemetry.addData("Intake Right Servo", rightIntakeServo.get());

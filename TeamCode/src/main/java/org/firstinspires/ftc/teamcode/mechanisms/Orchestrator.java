@@ -4,11 +4,7 @@ package org.firstinspires.ftc.teamcode.mechanisms;
 import static org.firstinspires.ftc.teamcode.mechanisms.shooter.ShooterConstants.TARGET_RPM;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.seattlesolvers.solverslib.command.CommandOpMode;
-import com.seattlesolvers.solverslib.command.RunCommand;
-import com.seattlesolvers.solverslib.command.button.Trigger;
-import com.seattlesolvers.solverslib.gamepad.GamepadEx;
-import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import org.firstinspires.ftc.teamcode.mechanisms.drive.DriveCommand;
@@ -21,18 +17,30 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 @TeleOp(name = "Orchestrator")
 public class Orchestrator extends CommandOpMode {
 
-    private Drive drive;
+    private final Drive drive = new Drive();
     private Indexer indexer;
-    private Shooter shooter;
+    private final Shooter shooter = new Shooter();
+
+    private Vision vision;
     private Intake intake;
     private Vision vision;
 
-    private GamepadEx driverOp;
+    private boolean intakeOn = false;
+    private boolean lastA = false;
+
+    private boolean shooterOn = false;
+    private boolean lastRightBumper = false;
+
+    private boolean indexerRunning = false;
+
+    private static final double SHOOTER_TOLERANCE_RPM = 75;
 
     @Override
     public void initialize() {
         drive = new Drive();
         drive.init(hardwareMap);
+        indexer = new Indexer(hardwareMap, telemetry);
+        shooter.init(hardwareMap);
 
         indexer = new Indexer(hardwareMap, telemetry);
         shooter = new Shooter(hardwareMap, telemetry);
@@ -95,12 +103,49 @@ public class Orchestrator extends CommandOpMode {
         driverOp.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .toggleWhenPressed(shooter.shootAtRPM(TARGET_RPM), shooter.stop());
 
-        // Indexer: runs while left bumper is held or once the shooter is up to speed
-        new Trigger(() -> driverOp.getButton(GamepadKeys.Button.LEFT_BUMPER)
-                || shooter.isAtTargetVelocity())
-                .whenActive(indexer.start())
-                .whenInactive(indexer.stop());
-    }
+        lastRightBumper = gamepad1.right_bumper;
+
+        // Shooter readiness
+        double currentRPM = shooter.getRPM();
+
+        boolean shooterReady =
+                shooterOn &&
+                        Math.abs(currentRPM - TARGET_RPM) <= SHOOTER_TOLERANCE_RPM;
+
+        // Indexer: manual control OR automatic feeding
+        boolean indexerOn = gamepad1.left_bumper || shooterReady;
+
+        // Only ONE indexer command per loop
+        if (indexerOn != indexerRunning) {
+            (indexerOn ? indexer.start() : indexer.stop()).schedule();
+            indexerRunning = indexerOn;
+        }
+
+        CommandScheduler.getInstance().run();
+
+        // Telemetry
+        telemetry.addData("Drive Mode", "FIELD CENTRIC");
+
+        telemetry.addData(
+                "Heading",
+                "%.1f degrees",
+                drive.getHeadingDegrees()
+        );
+
+        telemetry.addData("Intake", intakeOn ? "ON" : "OFF");
+        telemetry.addData("Shooter", shooterOn ? "ON" : "OFF");
+        telemetry.addData("Shooter Ready", shooterReady);
+        telemetry.addData("Indexer", indexerOn ? "ON" : "OFF");
+
+        telemetry.addData("Shooter RPM", "%.0f RPM", currentRPM);
+
+        telemetry.addData(
+                "Shooter Velocity",
+                "%.0f ticks/sec",
+                shooter.getVelocityTicksPerSecond()
+        );
+
+        telemetry.addData("Pose", drive.getPose());
 
     @Override
     public void run() {
@@ -109,7 +154,13 @@ public class Orchestrator extends CommandOpMode {
     }
 
     @Override
-    public void end() {
-        vision.close();
+    public void stop() {
+        drive.stop();
+        intake.stopMotor();
+        intake.stopServos();
+        indexer.stop().schedule();
+        CommandScheduler.getInstance().run();
+        CommandScheduler.getInstance().cancelAll();
+        shooter.stop();
     }
 }

@@ -12,7 +12,9 @@ public class Shooter extends SubsystemBase {
 
     private final MotorEx shooterMotor;
     private final Telemetry telemetry;
-    private double targetVelocityTPS = 0;
+
+    // Target speed in ticks per second (0 means stopped)
+    private double targetVelocity = 0;
 
     private static final double VELOCITY_TOLERANCE = 75;
 
@@ -26,74 +28,33 @@ public class Shooter extends SubsystemBase {
     }
 
     public Command shootAtRPM(double rpm) {
-        return run(() -> setVelocityRPM(rpm));
-    }
-
-    public void setVelocityRPM(double rpm) {
-        double cpr = shooterMotor.getCPR();
-        if (cpr <= 0) return;
-
-        targetVelocityTPS = (Math.abs(rpm) * cpr / 60.0) * 11 / 10;
-    }
-
-    // Must run every loop in velocity mode
-    public void update() {
-        if (targetVelocityTPS > 0) {
-            shooterMotor.setVelocity(targetVelocityTPS);
-        }
+        return run(() -> {
+            targetVelocity = rpm * shooterMotor.getCPR() / 60.0 * 1.1;
+            shooterMotor.setVelocity(targetVelocity);
+        });
     }
 
     public Command stop() {
         return run(() -> {
-            targetVelocityTPS = 0;
+            targetVelocity = 0;
             shooterMotor.stopMotor();
         });
     }
 
     public boolean isAtTargetVelocity() {
-        if (targetVelocityTPS <= 0) return false;
-
-        return Math.abs(
-                Math.abs(shooterMotor.getVelocity()) - targetVelocityTPS
-        ) <= VELOCITY_TOLERANCE;
-    }
-
-    public double getRPM() {
-        double cpr = shooterMotor.getCPR();
-        if (cpr <= 0) return 0;
-
-        return shooterMotor.getVelocity() / cpr * 60.0;
-    }
-
-    public double getTargetRPM() {
-        double cpr = shooterMotor.getCPR();
-        if (cpr <= 0) return 0;
-
-        return targetVelocityTPS / cpr * 60.0;
-    }
-
-    public double getMotorPower() {
-        return shooterMotor.get();
-    }
-
-    public double getCPR() {
-        return shooterMotor.getCPR();
-    }
-
-    public double getMaxTicksPerSecond() {
-        return shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND;
-    }
-
-    public double getVelocityTicksPerSecond() {
-        return Math.abs(shooterMotor.getVelocity());
+        if (targetVelocity == 0) {
+            return false;
+        }
+        double error = Math.abs(shooterMotor.getVelocity()) - targetVelocity;
+        return Math.abs(error) <= VELOCITY_TOLERANCE;
     }
 
     @Override
     public void periodic() {
-        update();
+        double ticksPerRev = shooterMotor.getCPR();
 
-        telemetry.addData("Shooter RPM", getRPM());
-        telemetry.addData("Shooter Target RPM", getTargetRPM());
+        telemetry.addData("Shooter RPM", shooterMotor.getVelocity() / ticksPerRev * 60.0);
+        telemetry.addData("Shooter Target RPM", targetVelocity / ticksPerRev * 60.0);
         telemetry.addData("Shooter At Speed", isAtTargetVelocity());
     }
 }

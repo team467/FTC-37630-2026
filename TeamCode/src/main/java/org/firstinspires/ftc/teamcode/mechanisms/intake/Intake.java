@@ -25,17 +25,23 @@ public class Intake extends SubsystemBase {
         rightIntakeServo = new CRServo(hardwareMap, IntakeConstants.rightServoName);
     }
 
-    public Command start() {
+    public Command startMotor() {
+        return run(() -> intakeMotor.set(IntakeConstants.motorPower));
+    }
+
+    public Command stopMotor() {
+        return run(() -> intakeMotor.stopMotor());
+    }
+
+    public Command startServos() {
         return run(() -> {
-            intakeMotor.set(IntakeConstants.motorPower);
             leftIntakeServo.set(IntakeConstants.servoPower);
             rightIntakeServo.set(-IntakeConstants.servoPower);
         });
     }
 
-    public Command stop() {
+    public Command stopServos() {
         return run(() -> {
-            intakeMotor.stopMotor();
             leftIntakeServo.set(0);
             rightIntakeServo.set(0);
         });

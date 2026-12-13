@@ -16,9 +16,13 @@ public class IntakeOpMode extends CommandOpMode {
         intake = new Intake(hardwareMap, telemetry);
         driverOp = new GamepadEx(gamepad1);
 
-        // Press A to toggle intake on/off
+        // Press A to toggle the intake motor on/off
         driverOp.getGamepadButton(GamepadKeys.Button.A)
-                .toggleWhenPressed(intake.start(), intake.stop());
+                .toggleWhenPressed(intake.startMotor(), intake.stopMotor());
+
+        // Press B to toggle the intake servos on/off
+        driverOp.getGamepadButton(GamepadKeys.Button.B)
+                .toggleWhenPressed(intake.startServos(), intake.stopServos());
     }
 
     @Override

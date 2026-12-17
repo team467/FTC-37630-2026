@@ -23,8 +23,9 @@ public class IndexerOpMode extends CommandOpMode {
     }
 
     @Override
-    public void run() {
-        super.run();
+    public void loop() {
+        // Press X for forward treadmill, B for reverse treadmill
+        indexer.indexerLoop(gamepad1.x, gamepad1.b);
         telemetry.update();
     }
 }

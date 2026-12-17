@@ -1,35 +1,35 @@
 package org.firstinspires.ftc.teamcode.mechanisms.indexer;
 
-import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class Indexer {
 
-    private CRServo treadmillServo;
+    private DcMotor treadmillMotor;
     private Telemetry telemetry;
 
     public void init(HardwareMap hwMap, Telemetry telemetry) {
         this.telemetry = telemetry;
 
-        treadmillServo = hwMap.get(CRServo.class, IndexerConstants.treadmillServoName);
-        treadmillServo.setPower(0);
+        treadmillMotor = hwMap.get(DcMotor.class, IndexerConstants.TREADMILL_MOTOR_NAME);
+        treadmillMotor.setPower(0);
     }
 
     public void setPower(double power) {
-        treadmillServo.setPower(power);
+        treadmillMotor.setPower(power);
     }
 
     public void forward() {
-        treadmillServo.setPower(IndexerConstants.treadmillPower);
+        treadmillMotor.setPower(IndexerConstants.TREADMILL_POWER);
     }
 
     public void reverse() {
-        treadmillServo.setPower(IndexerConstants.treadmillReversePower);
+        treadmillMotor.setPower(IndexerConstants.TREADMILL_REVERSE_POWER);
     }
 
     public void stop() {
-        treadmillServo.setPower(0);
+        treadmillMotor.setPower(0);
     }
 
     public void indexerLoop(boolean on) {
@@ -40,7 +40,7 @@ public class Indexer {
         }
 
         telemetry.addData("Indexer Running", on);
-        telemetry.addData("Indexer Power", treadmillServo.getPower());
+        telemetry.addData("Indexer Power", treadmillMotor.getPower());
     }
 
     public void indexerLoop(boolean forward, boolean reverse) {
@@ -54,6 +54,6 @@ public class Indexer {
             stop();
             telemetry.addData("Indexer State", "STOPPED");
         }
-        telemetry.addData("Indexer Power", treadmillServo.getPower());
+        telemetry.addData("Indexer Power", treadmillMotor.getPower());
     }
 }

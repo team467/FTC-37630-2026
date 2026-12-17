@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.mechanisms.indexer;
 
 public class IndexerConstants {
-    public static double treadmillPower = 1.0;
-    public static double treadmillReversePower = -1.0;
-    public static String treadmillServoName = "treadmillServo";
+    public static final double TREADMILL_POWER = 1.0;
+    public static final double TREADMILL_REVERSE_POWER = -1.0;
+    public static final String TREADMILL_MOTOR_NAME = "treadmillMotor";
 }

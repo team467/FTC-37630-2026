@@ -7,6 +7,7 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 public class Turret {
 
     private MotorEx turretMotor;
+    PIDFController positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
     PIDFController pidf;
     private MotorEx shooterMotor;
     private double targetVelocityTPS = 0;
@@ -31,22 +32,6 @@ public class Turret {
     private double targetAngleRad = 0.0;
     private double virtualDistanceInches = 0.0;
     private static final double MAX_I_SUM = 1.0;
-
-    public void positionPIDF() {
-        PIDFController positionPIDF;
-        positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
-        pidf.setP(0.37);
-        pidf.setI(0.05);
-        pidf.setD(1.02);
-        kP = pidf.getP();
-        kI = pidf.getI();
-        kD = pidf.getD();
-        kF_Chassis = pidf.getF();
-        positionPIDF.setPIDF(kP, kI, kD, 0.7);
-        positionPIDF.setSetPoint(1200);
-        turretMotor.stopMotor();
-    }
-
 
     public void init() {
 
@@ -100,7 +85,6 @@ public class Turret {
         }
     }
     public void moveToAngle(double desiredAngleRadians, double robotOmega) {
-        pidf = new PIDFController(kP, kI, kD, kF_Chassis);
         targetAngleRad = Range.clip(desiredAngleRadians, MIN_ANGLE_RAD, MAX_ANGLE_RAD);
         double currentAngle = getCurrentAngleRadians();
         double pidfPower = pidf.calculate(currentAngle, targetAngleRad);

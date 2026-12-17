@@ -1,15 +1,19 @@
 package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.seattlesolvers.solverslib.command.CommandOpMode;
+
+import org.firstinspires.ftc.teamcode.mechanisms.drive.commands.DriveFieldRelativeCommand;
+
 @TeleOp(name = "Mecanum Drive")
-public class MecanumDriveOpMode extends OpMode {
+public class MecanumDriveOpMode extends CommandOpMode {
 
     private final Drive drive = new Drive();
 
     @Override
-    public void init() {
+    public void initialize() {
         drive.init(hardwareMap);
     }
 
@@ -36,7 +40,8 @@ public class MecanumDriveOpMode extends OpMode {
     }
 
     @Override
-    public void stop() {
+    public void end() {
         drive.stop();
+        CommandScheduler.getInstance().cancelAll();
     }
 }

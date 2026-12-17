@@ -5,6 +5,7 @@ import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 public class Turret {
+
     private MotorEx turretMotor;
     PIDFController pidf;
     private MotorEx shooterMotor;

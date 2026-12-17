@@ -2,9 +2,13 @@ package org.firstinspires.ftc.teamcode.mechanisms.indexer;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.SubsystemBase;
+import com.seattlesolvers.solverslib.hardware.motors.CRServo;
+
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
-public class Indexer {
+public class Indexer extends SubsystemBase {
 
     private DcMotor treadmillMotor;
     private Telemetry telemetry;

@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
-import static com.sun.tools.javac.jvm.ByteCodes.error;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.controller.PIDFController;
@@ -7,6 +6,7 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 public class Turret {
     private MotorEx turretMotor;
+    PIDFController pidf;
     private MotorEx shooterMotor;
     private double targetVelocityTPS = 0;
     private static final double VELOCITY_TOLERANCE = 75;
@@ -19,21 +19,31 @@ public class Turret {
     private static final double MIN_ANGLE_RAD = Math.toRadians(-135);
     private static final double MAX_ANGLE_RAD = Math.toRadians(135);
 
-    private static final double kP = 0.8;
-    private static final double kD = 0.05;
-    private static final double kI = 0;
-    private static final double kF_Chassis = 0.15;
+    private static double kP = 0.8;
+    private static double kF = 0.8;
+    private static double kD = 0.05;
+    private static double kI = 0;
+    private static double kF_Chassis = 0.15;
 
     private double lastError = 0.0;
     private double integralSum = 0.0;
     private double targetAngleRad = 0.0;
     private double virtualDistanceInches = 0.0;
     private static final double MAX_I_SUM = 1.0;
-public void PositionPIDF() {
-    PIDFController pidf;
-    pidf = new PIDFController(kP, kI, kD, kF_Chassis);
-    pidf.setSetPoint(1200);
-    turretMotor.stopMotor();
+
+    public void positionPIDF() {
+        PIDFController positionPIDF;
+        positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
+        pidf.setP(0.37);
+        pidf.setI(0.05);
+        pidf.setD(1.02);
+        kP = pidf.getP();
+        kI = pidf.getI();
+        kD = pidf.getD();
+        kF_Chassis = pidf.getF();
+        positionPIDF.setPIDF(kP, kI, kD, 0.7);
+        positionPIDF.setSetPoint(1200);
+        turretMotor.stopMotor();
     }
 
 
@@ -42,15 +52,21 @@ public void PositionPIDF() {
         turretMotor = new MotorEx(hardwareMap, "turretMotor");
         turretMotor.resetEncoder();
 
+
         turretMotor.setRunMode(MotorEx.RunMode.PositionControl);
         turretMotor.setPositionCoefficient(0.05);  // tune this value
-        turretMotor.setPositionTolerance(5);    // allowed error
+        turretMotor.setPositionTolerance(5);
+
         turretMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
         // turretMotor.setInverted(true);
-
-        while (!turretMotor.atTargetPosition())
+        {
+            turretMotor.setTargetPosition(12);// change value when testing
             turretMotor.set(0.75);
-        turretMotor.stopMotor();
+        }
+        }
+
+    {
+
         shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
 
         shooterMotor.setRunMode(MotorEx.RunMode.VelocityControl);
@@ -58,6 +74,7 @@ public void PositionPIDF() {
         shooterMotor.setVeloCoefficients(1.1, 0, 0);
 //        shooterMotor.setFeedforwardCoefficients();
         }
+
     public void aimAtFieldTarget(double robotX, double robotY, double robotHeading,
                                  double robotVx, double robotVy, double robotOmega,
                                  double targetX, double targetY, double shotSpeed) {
@@ -73,24 +90,20 @@ public void PositionPIDF() {
         double desiredAngle = angleWrap(fieldAngle - robotHeading);
 
         moveToAngle(desiredAngle, robotOmega);
-    }
-
-    {
-        if (Math.abs(error) < Math.toRadians(5)) {
-            integralSum += error;
-        } else {
-            integralSum = 0;
+        {
+            if (Math.abs(lastError) < Math.toRadians(5)) {
+                integralSum += lastError;
+            } else {
+                integralSum = 0;
+            }
         }
     }
-    public
-    void moveToAngle(double desiredAngleRadians, double robotOmega) {
-        PIDFController pidf;
+    public void moveToAngle(double desiredAngleRadians, double robotOmega) {
         pidf = new PIDFController(kP, kI, kD, kF_Chassis);
         targetAngleRad = Range.clip(desiredAngleRadians, MIN_ANGLE_RAD, MAX_ANGLE_RAD);
         double currentAngle = getCurrentAngleRadians();
         double pidfPower = pidf.calculate(currentAngle, targetAngleRad);
-        double power = pidfPower - (robotOmega * kF_Chassis);
-        turretMotor.set(Range.clip(power, -1.0, 1.0));
+        double power = pidfPower - (robotOmega * kF);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
         // SolversLib uses .set();
 

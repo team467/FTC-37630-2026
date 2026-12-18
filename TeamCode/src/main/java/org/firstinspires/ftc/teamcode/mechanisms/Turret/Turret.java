@@ -45,14 +45,6 @@ public class Turret {
 
         turretMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
         // turretMotor.setInverted(true);
-        {
-            turretMotor.setTargetPosition(12);// change value when testing
-            turretMotor.set(0.75);
-        }
-        }
-
-    {
-
         shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
 
         shooterMotor.setRunMode(MotorEx.RunMode.VelocityControl);
@@ -87,7 +79,7 @@ public class Turret {
     public void moveToAngle(double desiredAngleRadians, double robotOmega) {
         targetAngleRad = Range.clip(desiredAngleRadians, MIN_ANGLE_RAD, MAX_ANGLE_RAD);
         double currentAngle = getCurrentAngleRadians();
-        double pidfPower = pidf.calculate(currentAngle, targetAngleRad);
+        double pidfPower = positionPIDF.calculate(currentAngle, targetAngleRad);
         double power = pidfPower - (robotOmega * kF);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
         // SolversLib uses .set();

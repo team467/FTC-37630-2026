@@ -19,7 +19,6 @@ import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
 
 import java.util.Base64;
 
-
 @Autonomous(name = "AutoMode", group = "AutoOp")
 public class AutoMode extends OpMode {
     private Drive driveSubsystem;

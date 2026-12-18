@@ -8,7 +8,6 @@ public class Turret {
 
     private MotorEx turretMotor;
     PIDFController positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
-    PIDFController pidf;
     private MotorEx shooterMotor;
     private double targetVelocityTPS = 0;
     private static final double VELOCITY_TOLERANCE = 75;

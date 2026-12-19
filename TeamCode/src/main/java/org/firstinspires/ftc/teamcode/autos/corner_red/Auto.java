@@ -1,41 +1,41 @@
 package org.firstinspires.ftc.teamcode.autos.corner_red;
 
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-
-import com.seattlesolvers.solverslib.command.CommandScheduler;
-
-import com.seattlesolvers.solverslib.command.InstantCommand;
-import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.command.WaitCommand;
-
-import com.
+import com.pedropathing.follower.Follower;
+import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.api.Paths;
-
-import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
 import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
-
-import java.util.Base64;
-@Autonomous(name = "CornerAuto-Red", group = "AutoOp")
 public class Auto {
     private Follower follower;
     private Drive drive;
     private Intake intake;
     private Indexer indexer;
     private Shooter shooter;
+
+    private final PoseFactory p = PoseFactory.degrees();
+    /*private final Pose start = p.of(57.8, 12.6, 90);
+    private final Pose bFlower = p.of(94.6, 15.5, -90);
+    private final Pose pollinateBFlower = p.of(94.6, 12.6, -90);
+    private final Pose fFlower = p.of(57.8, 126);*/
+
+    public void init(HardwareMap hardwareMap) {
+        follower = org.firstinspires.ftc.teamcode.pedro.Constants.create(hardwareMap);
+        follower.setPose();
+    }
+
+
 }
 
 
 
 
-public class AutoMode extends OpMode {
+public class AutoMode {
 
 
     // Your original Red Alliance Poses

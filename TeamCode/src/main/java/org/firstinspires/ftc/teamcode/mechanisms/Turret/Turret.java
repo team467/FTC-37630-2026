@@ -11,7 +11,6 @@ public class Turret {
     private MotorEx shooterMotor;
     private double targetVelocityTPS = 0;
     private static final double VELOCITY_TOLERANCE = 75;
-    private static final double GEAR_RATIO = 19.2;
 
     private static final double TICKS_PER_REV = 312;
     private static final double TURRET_GEAR_RATIO = 4.1;
@@ -27,10 +26,9 @@ public class Turret {
     private static double kF_Chassis = 0.15;
 
     private double lastError = 0.0;
-    private double integralSum = 0.0;
+    private double integralSum;
     private double targetAngleRad = 0.0;
     private double virtualDistanceInches = 0.0;
-    private static final double MAX_I_SUM = 1.0;
 
     public void init() {
 
@@ -39,17 +37,16 @@ public class Turret {
 
 
         turretMotor.setRunMode(MotorEx.RunMode.PositionControl);
-        turretMotor.setPositionCoefficient(0.05);  // tune this value
+        turretMotor.setPositionCoefficient(0.05);
         turretMotor.setPositionTolerance(5);
 
         turretMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
-        // turretMotor.setInverted(true);
         shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
 
         shooterMotor.setRunMode(MotorEx.RunMode.VelocityControl);
         shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
         shooterMotor.setVeloCoefficients(1.1, 0, 0);
-//        shooterMotor.setFeedforwardCoefficients();
+
         }
 
     public void aimAtFieldTarget(double robotX, double robotY, double robotHeading,
@@ -81,7 +78,6 @@ public class Turret {
         double pidfPower = positionPIDF.calculate(currentAngle, targetAngleRad);
         double power = pidfPower - (robotOmega * kF);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
-        // SolversLib uses .set();
 
     }
 
@@ -108,9 +104,6 @@ public class Turret {
         return angle;
     }
 
-
-
-
     public void shootAtRPM(double rpm) {
         setVelocityRPM(rpm);
     }
@@ -132,7 +125,6 @@ public class Turret {
 
         if (cpr <= 0) return 0;
 
-        // return Math.abs(shooterMotor.getVelocity()) / cpr * 60.0;
         return shooterMotor.getVelocity() / cpr * 60.0;
 
     }

@@ -1,36 +1,42 @@
 package org.firstinspires.ftc.teamcode.autos.corner_red;
 
-public class Auto {
-
-}
-
-package org.firstinspires.ftc.teamcode;
-
-import com.pedropathing.api.Paths;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.paths.Path;
-import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.seattlesolvers.solverslib.command.CommandScheduler;
-import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+
+import com.seattlesolvers.solverslib.command.CommandScheduler;
+
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
+
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.pedropathing.api.Paths;
+
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
+import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
 import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
 
 import java.util.Base64;
-
-@Autonomous(name = "AutoMode", group = "AutoOp")
-public class AutoMode extends OpMode {
-    private Drive driveSubsystem;
+@Autonomous(name = "CornerAuto-Red", group = "AutoOp")
+public class Auto {
     private Follower follower;
-    private Intake intakeSubsystem;
-    private Shooter shooterSubsystem;
+    private Drive drive;
+    private Intake intake;
+    private Indexer indexer;
+    private Shooter shooter;
+}
+
+
+
+
+public class AutoMode extends OpMode {
+
 
     // Your original Red Alliance Poses
     private final Pose startRed = new Pose(10.0, 43.3, Math.toRadians(-90));

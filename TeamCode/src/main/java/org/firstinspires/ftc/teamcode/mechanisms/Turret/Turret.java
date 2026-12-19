@@ -15,16 +15,14 @@ public class Turret {
     private static final double TICKS_PER_REV = 312;
     private static final double TURRET_GEAR_RATIO = 4.1;
     private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
-
-    private static final double MIN_ANGLE_RAD = Math.toRadians(-135);
-    private static final double MAX_ANGLE_RAD = Math.toRadians(135);
-
     private static double kP = 0.8;
     private static double kF = 0.8;
     private static double kD = 0.05;
     private static double kI = 0;
     private static double kF_Chassis = 0.15;
 
+    private double lastError = 0.0;
+    private double integralSum;
     private double targetAngleRad = 0.0;
     private double virtualDistanceInches = 0.0;
 
@@ -44,26 +42,7 @@ public class Turret {
         shooterMotor.setRunMode(MotorEx.RunMode.VelocityControl);
         shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
         shooterMotor.setVeloCoefficients(1.1, 0, 0);
-
-        }
-
-    public void aimAtFieldTarget(double robotX, double robotY, double robotHeading,
-                                 double robotVx, double robotVy, double robotOmega,
-                                 double targetX, double targetY, double shotSpeed) {
-        double distance = Math.hypot(targetX - robotX, targetY - robotY);
-        double timeOfFlight = (shotSpeed > 0) ? (distance / shotSpeed) : 0.0;
-
-        double virtualX = targetX - (robotVx * timeOfFlight);
-        double virtualY = targetY - (robotVy * timeOfFlight);
-
-        virtualDistanceInches = Math.hypot(virtualX - robotX, virtualY - robotY);
-
-        double fieldAngle = Math.atan2(virtualY - robotY, virtualX - robotX);
-        double desiredAngle = angleWrap(fieldAngle - robotHeading);
-
-        moveToAngle(desiredAngle, robotOmega);
     }
-
     public void shoot(double robotX, double robotY, double robotHeading, double hiveX, double hiveY) {
         double angle = Math.atan2(hiveY - robotY, hiveX - robotX);
         moveToAngle(angle);
@@ -82,15 +61,6 @@ public class Turret {
         double power = positionPIDF.calculate(currentAngle, angle);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
     }
-    
-    public void moveToAngle(double desiredAngleRadians, double robotOmega) {
-        targetAngleRad = Range.clip(desiredAngleRadians, MIN_ANGLE_RAD, MAX_ANGLE_RAD);
-        double currentAngle = getCurrentAngleRadians();
-        double pidfPower = positionPIDF.calculate(currentAngle, targetAngleRad);
-        double power = pidfPower - (robotOmega * kF);
-        turretMotor.set(Range.clip(power, -1.0, 1.0));
-    }
-
     public boolean isAtTarget(double toleranceDegrees) {
         double error = Math.abs(angleWrap(targetAngleRad - getCurrentAngleRadians()));
         return error <= Math.toRadians(toleranceDegrees);
@@ -112,12 +82,7 @@ public class Turret {
     public void setVelocityRPM(double rpm) {
         double cpr = shooterMotor.getCPR();
 
-        targetVelocityTPS = (Math.abs(rpm) * cpr / 60.0) * 11/10;
-    }
-    public void update() {
-        if (targetVelocityTPS > 0) {
-            shooterMotor.setVelocity(targetVelocityTPS);
-        }
+        shooterMotor.setVelocity((Math.abs(rpm) * cpr / 60.0) * 11/10);
     }
 
     public double getRPM() {
@@ -141,27 +106,8 @@ public class Turret {
         return targetVelocityTPS / cpr * 60.0;
 
     }
-
-    public double getMotorPower() {
-        return shooterMotor.get();
-    }
-
-    public double getCPR() {
-        return shooterMotor.getCPR();
-    }
-
-
-    public double getMaxTicksPerSecond() {
-        return shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND;
-    }
-
-    public void stopshooter() {
+    public void stopShooter() {
         targetVelocityTPS = 0;
         shooterMotor.stopMotor();
     }
-
-    public double getVelocityTicksPerSecond() {
-        return Math.abs(shooterMotor.getVelocity());
-    }
-
 }

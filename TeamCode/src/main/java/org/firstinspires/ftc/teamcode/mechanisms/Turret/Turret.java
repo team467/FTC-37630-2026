@@ -36,9 +36,9 @@ public class Turret {
         turretMotor.resetEncoder();
 
 
-        turretMotor.setRunMode(MotorEx.RunMode.PositionControl);
-        turretMotor.setPositionCoefficient(0.05);
-        turretMotor.setPositionTolerance(5);
+        //turretMotor.setRunMode(MotorEx.RunMode.PositionControl);
+        //turretMotor.setPositionCoefficient(0.05);
+        //turretMotor.setPositionTolerance(5);
 
         turretMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
         shooterMotor = new MotorEx(hardwareMap, "shooterMotor");

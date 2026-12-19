@@ -11,15 +11,16 @@ public class MecanumDriveOpMode extends OpMode {
     @Override
     public void init() {
         drive.init(hardwareMap);
-    }
-
-    @Override
-    public void loop() {
+        
         drive.setDrivePID(
                 DriveConstants.DRIVE_KP,
                 DriveConstants.DRIVE_KI,
                 DriveConstants.DRIVE_KD
         );
+    }
+
+    @Override
+    public void loop() {
 
         telemetry.addData("Device ID", drive.getDeviceID());
 

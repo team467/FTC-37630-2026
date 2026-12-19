@@ -78,7 +78,6 @@ public class Turret {
         double pidfPower = positionPIDF.calculate(currentAngle, targetAngleRad);
         double power = pidfPower - (robotOmega * kF);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
-
     }
 
     public boolean isAtTarget(double toleranceDegrees) {
@@ -88,14 +87,6 @@ public class Turret {
 
     public double getCurrentAngleRadians() {
         return turretMotor.getCurrentPosition() / TICKS_PER_RADIAN;
-    }
-
-    public double getVirtualDistance() {
-        return virtualDistanceInches;
-    }
-
-    public void stopTurret() {
-        turretMotor.stopMotor();
     }
 
     private double angleWrap(double angle) {
@@ -110,8 +101,6 @@ public class Turret {
     public void setVelocityRPM(double rpm) {
         double cpr = shooterMotor.getCPR();
 
-        if (cpr <= 0) return;
-
         targetVelocityTPS = (Math.abs(rpm) * cpr / 60.0) * 11/10;
     }
     public void update() {
@@ -122,8 +111,6 @@ public class Turret {
 
     public double getRPM() {
         double cpr = shooterMotor.getCPR();
-
-        if (cpr <= 0) return 0;
 
         return shooterMotor.getVelocity() / cpr * 60.0;
 
@@ -139,8 +126,6 @@ public class Turret {
 
     public double getTargetRPM() {
         double cpr = shooterMotor.getCPR();
-
-        if (cpr <= 0) return 0;
 
         return targetVelocityTPS / cpr / 60.0;
 

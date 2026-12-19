@@ -5,11 +5,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 
-import org.firstinspires.ftc.teamcode.mechanisms.drive.commands.DriveFieldRelativeCommand;
-
 @TeleOp(name = "Mecanum Drive")
 public class MecanumDriveOpMode extends CommandOpMode {
-
     private final Drive drive = new Drive();
 
     @Override
@@ -29,9 +26,9 @@ public class MecanumDriveOpMode extends CommandOpMode {
         telemetry.addData("Device ID", drive.getDeviceID());
 
         drive.driveFieldRelative(
-                gamepad1.left_stick_y,
-                -gamepad1.left_stick_x,
-                -gamepad1.right_stick_x
+            gamepad1.left_stick_y,
+            -gamepad1.left_stick_x,
+            -gamepad1.right_stick_x
         );
 
         telemetry.addData("Heading", drive.getHeadingDegrees());

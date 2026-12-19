@@ -56,23 +56,23 @@ public class Drive extends SubsystemBase {
         backRightMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 
         mecanumDrive = new MecanumDrive(
-                frontLeftMotor,
-                frontRightMotor,
-                backLeftMotor,
-                backRightMotor
+            frontLeftMotor,
+            frontRightMotor,
+            backLeftMotor,
+            backRightMotor
         );
 
         pinpoint = hardwareMap.get(
-                GoBildaPinpointDriver.class,
-                "pinpoint"
+            GoBildaPinpointDriver.class,
+            "pinpoint"
         );
 
         pinpoint.setOffsets(X_OFFSET_MM, Y_OFFSET_MM, DistanceUnit.MM);
         pinpoint.setEncoderResolution(POD_TYPE);
 
         pinpoint.setEncoderDirections(
-                GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                GoBildaPinpointDriver.EncoderDirection.FORWARD
+            GoBildaPinpointDriver.EncoderDirection.FORWARD,
+            GoBildaPinpointDriver.EncoderDirection.FORWARD
         );
 
         pinpoint.resetPosAndIMU();
@@ -93,10 +93,10 @@ public class Drive extends SubsystemBase {
         pinpoint.update();
         double heading = pinpoint.getHeading(AngleUnit.DEGREES);
         mecanumDrive.driveFieldCentric(
-                strafe * DRIVE_SPEED,
-                forward * DRIVE_SPEED,
-                rotate * TURN_SPEED,
-                heading
+            strafe * DRIVE_SPEED,
+            forward * DRIVE_SPEED,
+            rotate * TURN_SPEED,
+            heading
         );
     }
 
@@ -110,13 +110,13 @@ public class Drive extends SubsystemBase {
 
     public void setPose(double x, double y, double headingRadians) {
         pinpoint.setPosition(
-                new Pose2D(
-                        DistanceUnit.INCH,
-                        x,
-                        y,
-                        AngleUnit.RADIANS,
-                        headingRadians
-                )
+            new Pose2D(
+                DistanceUnit.INCH,
+                x,
+                y,
+                AngleUnit.RADIANS,
+                headingRadians
+            )
         );
     }
 
@@ -130,9 +130,9 @@ public class Drive extends SubsystemBase {
     
     public Pose2d getPose() {
         return new Pose2d(
-                pinpoint.getPosition().getX(DistanceUnit.INCH),
-                pinpoint.getPosition().getY(DistanceUnit.INCH),
-                new Rotation2d(getHeadingRadians())
+            pinpoint.getPosition().getX(DistanceUnit.INCH),
+            pinpoint.getPosition().getY(DistanceUnit.INCH),
+            new Rotation2d(getHeadingRadians())
         );
     }
 

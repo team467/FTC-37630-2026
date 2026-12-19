@@ -138,7 +138,7 @@ public class Turret {
     public double getTargetRPM() {
         double cpr = shooterMotor.getCPR();
 
-        return targetVelocityTPS / cpr / 60.0;
+        return targetVelocityTPS / cpr * 60.0;
 
     }
 
@@ -162,10 +162,6 @@ public class Turret {
 
     public double getVelocityTicksPerSecond() {
         return Math.abs(shooterMotor.getVelocity());
-    }
-
-    public void setShooterPower(double power, double robotX, double robotY, double robotHeading) {
-        
     }
 
 }

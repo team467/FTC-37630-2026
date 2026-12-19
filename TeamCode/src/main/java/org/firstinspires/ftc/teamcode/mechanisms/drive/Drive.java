@@ -20,13 +20,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 public class Drive extends SubsystemBase {
-
-    private static final double X_OFFSET_MM = 152.4;
-    private static final double Y_OFFSET_MM = 57.15;
-
-    private static final GoBildaPinpointDriver.GoBildaOdometryPods POD_TYPE =
-            GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD;
-
     private MecanumDrive mecanumDrive;
     private GoBildaPinpointDriver pinpoint;
 

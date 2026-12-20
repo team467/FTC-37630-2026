@@ -60,8 +60,8 @@ public class Drive extends SubsystemBase {
             "pinpoint"
         );
 
-        pinpoint.setOffsets(X_OFFSET_MM, Y_OFFSET_MM, DistanceUnit.MM);
-        pinpoint.setEncoderResolution(POD_TYPE);
+        pinpoint.setOffsets(DriveConstants.X_OFFSET, DriveConstants.Y_OFFSET, DistanceUnit.MM);
+        pinpoint.setEncoderResolution(DriveConstants.POD_TYPE);
 
         pinpoint.setEncoderDirections(
             GoBildaPinpointDriver.EncoderDirection.FORWARD,

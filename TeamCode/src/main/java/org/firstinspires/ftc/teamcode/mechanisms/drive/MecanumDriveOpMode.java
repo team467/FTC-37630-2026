@@ -1,14 +1,10 @@
 package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
-
-import com.seattlesolvers.solverslib.command.CommandScheduler;
-
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
-import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
+import com.seattlesolvers.solverslib.command.Command;
 import java.util.function.Supplier;
 
 @TeleOp(name = "Mecanum Drive")
@@ -26,5 +22,6 @@ public class MecanumDriveOpMode extends CommandOpMode {
         lStickX = () -> (double) (-gamepad1.left_stick_x);
         rStickX = () -> (double) (-gamepad1.right_stick_x);
         Command command = new Driving(drive, lStickY, lStickX, rStickX);
+        schedule(command);
     }
 }

@@ -1,8 +1,5 @@
 package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
-import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.DRIVE_KD;
-import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.DRIVE_KI;
-import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.DRIVE_KP;
 import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.DRIVE_SPEED;
 import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.TURN_SPEED;
 
@@ -41,7 +38,7 @@ public class Drive extends SubsystemBase {
         backLeftMotor.setRunMode(Motor.RunMode.VelocityControl);
         backRightMotor.setRunMode(Motor.RunMode.VelocityControl);
 
-        setDrivePID(DRIVE_KP, DRIVE_KI, DRIVE_KD);
+        setDrivePID(DriveConstants.DRIVE_KP, DriveConstants.DRIVE_KI, DriveConstants.DRIVE_KD);
 
         frontLeftMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
         frontRightMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);

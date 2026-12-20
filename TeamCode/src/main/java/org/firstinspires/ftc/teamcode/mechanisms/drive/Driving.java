@@ -29,8 +29,6 @@ public class Driving extends CommandBase {
     @Override
     public void initialize() {
         drive.init(hardwareMap);
-        drive.setDrivePID(
-            DriveConstants.DRIVE_KP, DriveConstants.DRIVE_KI, DriveConstants.DRIVE_KD);
         // drive.setPose(DriveConstants.initX, DriveConstants.initY, DriveConstants.initAng);
     }
 

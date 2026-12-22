@@ -12,6 +12,7 @@ import com.seattlesolvers.solverslib.geometry.Pose2d;
 import com.seattlesolvers.solverslib.geometry.Rotation2d;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
@@ -24,10 +25,12 @@ public class Drive extends SubsystemBase {
     private Motor frontRightMotor;
     private Motor backLeftMotor;
     private Motor backRightMotor;
+    private Telemetry telemetry;
 
     public Drive() {}
 
-    public void init(HardwareMap hardwareMap) {
+    public void init(HardwareMap hardwareMap, Telemetry telemetry) {
+        this.telemetry = telemetry;
         frontLeftMotor = new Motor(hardwareMap, "frontLeftMotor");
         frontRightMotor = new Motor(hardwareMap, "frontRightMotor");
         backLeftMotor = new Motor(hardwareMap, "backLeftMotor");
@@ -133,5 +136,12 @@ public class Drive extends SubsystemBase {
     @Override
     public void periodic() {
         pinpoint.update();
+
+        telemetry.addData("Device ID", getDeviceID());
+        telemetry.addData("Heading (Degrees)", getHeadingDegrees());
+        telemetry.addData("Pose", getPose());
+        telemetry.addData("Pinpoint Status", getStatus());
+        telemetry.update();
     }
+
 }

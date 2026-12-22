@@ -18,6 +18,7 @@ public class MecanumDriveOpMode extends CommandOpMode {
     @Override
     public void initialize() {
         drive = new Drive();
+        drive.init(hardwareMap, telemetry);
         lStickY = () -> (double) (gamepad1.left_stick_y);
         lStickX = () -> (double) (-gamepad1.left_stick_x);
         rStickX = () -> (double) (-gamepad1.right_stick_x);

@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
 import com.seattlesolvers.solverslib.command.CommandBase;
 
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 import java.util.function.Supplier;
@@ -28,7 +27,7 @@ public class Driving extends CommandBase {
 
     @Override
     public void initialize() {
-        drive.init(hardwareMap);
+        drive.init(hardwareMap, telemetry);
         // drive.setPose(DriveConstants.initX, DriveConstants.initY, DriveConstants.initAng);
     }
 
@@ -39,15 +38,11 @@ public class Driving extends CommandBase {
             strafeSupplier.get(),
             rotateSupplier.get()
         );
-        telemetry.addData("Device ID", drive.getDeviceID());
-        telemetry.addData("Heading (Degrees)", drive.getHeadingDegrees());
-        telemetry.addData("Pose", drive.getPose());
-        telemetry.addData("Pinpoint Status", drive.getStatus());
-        telemetry.update();
     }
 
     @Override
     public void end(boolean interrupted) {
         drive.stop();
     }
+
 }

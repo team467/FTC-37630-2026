@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -16,23 +15,25 @@ public class MecanumDriveOpMode extends CommandOpMode {
     @Override
     public void initialize() {
         drive.init(hardwareMap);
+        
+        drive.setDrivePID(
+                DriveConstants.DRIVE_KP,
+                DriveConstants.DRIVE_KI,
+                DriveConstants.DRIVE_KD
+        );
     }
 
     @Override
-    public void preRun() {
-        schedule(new DriveFieldRelativeCommand(
-                drive,
-                () -> (double) gamepad1.left_stick_y,
-                () -> (double) -gamepad1.left_stick_x,
-                () -> (double) -gamepad1.right_stick_x
-        ));
-    }
-
-    @Override
-    public void run() {
-        super.run();
+    public void loop() {
 
         telemetry.addData("Device ID", drive.getDeviceID());
+
+        drive.driveFieldRelative(
+                gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x
+        );
+
         telemetry.addData("Heading", drive.getHeadingDegrees());
         telemetry.addData("Pose", drive.getPose());
         telemetry.addData("Pinpoint Status", drive.getStatus());

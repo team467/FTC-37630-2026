@@ -1,6 +1,8 @@
-
 package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
+import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.DRIVE_KD;
+import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.DRIVE_KI;
+import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.DRIVE_KP;
 import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.DRIVE_SPEED;
 import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.TURN_SPEED;
 
@@ -46,6 +48,8 @@ public class Drive extends SubsystemBase {
         backLeftMotor.setRunMode(Motor.RunMode.VelocityControl);
         backRightMotor.setRunMode(Motor.RunMode.VelocityControl);
 
+        setDrivePID(DRIVE_KP, DRIVE_KI, DRIVE_KD);
+
         frontLeftMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
         frontRightMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
         backLeftMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
@@ -74,19 +78,26 @@ public class Drive extends SubsystemBase {
         pinpoint.resetPosAndIMU();
     }
 
+    public void setDrivePID(double kP, double kI, double kD) {
+        frontLeftMotor.setVeloCoefficients(kP, kI, kD);
+        frontRightMotor.setVeloCoefficients(kP, kI, kD);
+        backLeftMotor.setVeloCoefficients(kP, kI, kD);
+        backRightMotor.setVeloCoefficients(kP, kI, kD);
+    }
+
     public void driveFieldRelative(
-        double forward,
-        double strafe,
-        double rotate
+            double forward,
+            double strafe,
+            double rotate
     ) {
-    pinpoint.update();
-    double heading = pinpoint.getHeading(AngleUnit.DEGREES);
-    mecanumDrive.driveFieldCentric(
-            strafe * DRIVE_SPEED,
-            forward * DRIVE_SPEED,
-            rotate * TURN_SPEED,
-            heading
-    );
+        pinpoint.update();
+        double heading = pinpoint.getHeading(AngleUnit.DEGREES);
+        mecanumDrive.driveFieldCentric(
+                strafe * DRIVE_SPEED,
+                forward * DRIVE_SPEED,
+                rotate * TURN_SPEED,
+                heading
+        );
     }
 
     public int getDeviceID() {

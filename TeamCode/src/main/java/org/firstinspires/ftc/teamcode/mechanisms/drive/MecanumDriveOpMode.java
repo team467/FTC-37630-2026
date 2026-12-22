@@ -1,48 +1,28 @@
 package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-
-import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
-import org.firstinspires.ftc.teamcode.mechanisms.drive.commands.DriveFieldRelativeCommand;
+import com.seattlesolvers.solverslib.command.Command;
+import java.util.function.Supplier;
 
 @TeleOp(name = "Mecanum Drive")
 public class MecanumDriveOpMode extends CommandOpMode {
-
-    private final Drive drive = new Drive();
+    private Drive drive;
+    private GamepadEx driverOp;
+    private Supplier<Double> lStickY;
+    private Supplier<Double> lStickX;
+    private Supplier<Double> rStickX;
 
     @Override
     public void initialize() {
-        drive.init(hardwareMap);
-        
-        drive.setDrivePID(
-                DriveConstants.DRIVE_KP,
-                DriveConstants.DRIVE_KI,
-                DriveConstants.DRIVE_KD
-        );
-    }
-
-    @Override
-    public void loop() {
-
-        telemetry.addData("Device ID", drive.getDeviceID());
-
-        drive.driveFieldRelative(
-                gamepad1.left_stick_y,
-                -gamepad1.left_stick_x,
-                -gamepad1.right_stick_x
-        );
-
-        telemetry.addData("Heading", drive.getHeadingDegrees());
-        telemetry.addData("Pose", drive.getPose());
-        telemetry.addData("Pinpoint Status", drive.getStatus());
-        telemetry.update();
-    }
-
-    @Override
-    public void end() {
-        drive.stop();
-        CommandScheduler.getInstance().cancelAll();
+        drive = new Drive();
+        drive.init(hardwareMap, telemetry);
+        lStickY = () -> (double) (gamepad1.left_stick_y);
+        lStickX = () -> (double) (-gamepad1.left_stick_x);
+        rStickX = () -> (double) (-gamepad1.right_stick_x);
+        Command command = new Driving(drive, lStickY, lStickX, rStickX);
+        schedule(command);
     }
 }

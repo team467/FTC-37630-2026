@@ -56,8 +56,8 @@ public class Orchestrator extends CommandOpMode {
                 .toggleWhenPressed(shooter.shootAtRPM(TARGET_RPM), shooter.stop());
 
         // Indexer: runs while left bumper is held, or when the shooter is up to speed
-        new Trigger(() -> driver.getButton(GamepadKeys.Button.LEFT_BUMPER)
-                || shooter.isAtTargetVelocity())
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+                .or(new Trigger(shooter::isAtTargetVelocity))
                 .whenActive(indexer.start())
                 .whenInactive(indexer.stop());
     }

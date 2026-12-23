@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.mechanisms.drive;
 
 import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.DRIVE_SPEED;
@@ -13,18 +12,12 @@ import com.seattlesolvers.solverslib.geometry.Pose2d;
 import com.seattlesolvers.solverslib.geometry.Rotation2d;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 public class Drive extends SubsystemBase {
-
-    private static final double X_OFFSET_MM = 152.4;
-    private static final double Y_OFFSET_MM = 57.15;
-
-    private static final GoBildaPinpointDriver.GoBildaOdometryPods POD_TYPE =
-            GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD;
-
     private MecanumDrive mecanumDrive;
     private GoBildaPinpointDriver pinpoint;
 
@@ -32,10 +25,12 @@ public class Drive extends SubsystemBase {
     private Motor frontRightMotor;
     private Motor backLeftMotor;
     private Motor backRightMotor;
+    private Telemetry telemetry;
 
     public Drive() {}
 
-    public void init(HardwareMap hardwareMap) {
+    public void init(HardwareMap hardwareMap, Telemetry telemetry) {
+        this.telemetry = telemetry;
         frontLeftMotor = new Motor(hardwareMap, "frontLeftMotor");
         frontRightMotor = new Motor(hardwareMap, "frontRightMotor");
         backLeftMotor = new Motor(hardwareMap, "backLeftMotor");
@@ -46,47 +41,56 @@ public class Drive extends SubsystemBase {
         backLeftMotor.setRunMode(Motor.RunMode.VelocityControl);
         backRightMotor.setRunMode(Motor.RunMode.VelocityControl);
 
+        setDrivePID(DriveConstants.DRIVE_KP, DriveConstants.DRIVE_KI, DriveConstants.DRIVE_KD);
+
         frontLeftMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
         frontRightMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
         backLeftMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
         backRightMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 
         mecanumDrive = new MecanumDrive(
-                frontLeftMotor,
-                frontRightMotor,
-                backLeftMotor,
-                backRightMotor
+            frontLeftMotor,
+            frontRightMotor,
+            backLeftMotor,
+            backRightMotor
         );
 
         pinpoint = hardwareMap.get(
-                GoBildaPinpointDriver.class,
-                "pinpoint"
+            GoBildaPinpointDriver.class,
+            "pinpoint"
         );
 
-        pinpoint.setOffsets(X_OFFSET_MM, Y_OFFSET_MM, DistanceUnit.MM);
-        pinpoint.setEncoderResolution(POD_TYPE);
+        pinpoint.setOffsets(DriveConstants.X_OFFSET, DriveConstants.Y_OFFSET, DistanceUnit.MM);
+        pinpoint.setEncoderResolution(DriveConstants.POD_TYPE);
 
         pinpoint.setEncoderDirections(
-                GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                GoBildaPinpointDriver.EncoderDirection.FORWARD
+            GoBildaPinpointDriver.EncoderDirection.FORWARD,
+            GoBildaPinpointDriver.EncoderDirection.FORWARD
         );
 
         pinpoint.resetPosAndIMU();
     }
 
+    public void setDrivePID(double kP, double kI, double kD) {
+        frontLeftMotor.setVeloCoefficients(kP, kI, kD);
+        frontRightMotor.setVeloCoefficients(kP, kI, kD);
+        backLeftMotor.setVeloCoefficients(kP, kI, kD);
+        backRightMotor.setVeloCoefficients(kP, kI, kD);
+    }
+
     public void driveFieldRelative(
-        double forward,
-        double strafe,
-        double rotate
+            double forward,
+            double strafe,
+            double rotate
     ) {
-    pinpoint.update();
-    double heading = pinpoint.getHeading(AngleUnit.DEGREES);
-    mecanumDrive.driveFieldCentric(
+        pinpoint.update();
+        double heading = pinpoint.getHeading(AngleUnit.DEGREES);
+        mecanumDrive.driveFieldCentric(
             strafe * DRIVE_SPEED,
             forward * DRIVE_SPEED,
             rotate * TURN_SPEED,
             heading
-    );
+        );
     }
 
     public int getDeviceID() {
@@ -99,13 +103,13 @@ public class Drive extends SubsystemBase {
 
     public void setPose(double x, double y, double headingRadians) {
         pinpoint.setPosition(
-                new Pose2D(
-                        DistanceUnit.INCH,
-                        x,
-                        y,
-                        AngleUnit.RADIANS,
-                        headingRadians
-                )
+            new Pose2D(
+                DistanceUnit.INCH,
+                x,
+                y,
+                AngleUnit.RADIANS,
+                headingRadians
+            )
         );
     }
 
@@ -119,9 +123,9 @@ public class Drive extends SubsystemBase {
     
     public Pose2d getPose() {
         return new Pose2d(
-                pinpoint.getPosition().getX(DistanceUnit.INCH),
-                pinpoint.getPosition().getY(DistanceUnit.INCH),
-                new Rotation2d(getHeadingRadians())
+            pinpoint.getPosition().getX(DistanceUnit.INCH),
+            pinpoint.getPosition().getY(DistanceUnit.INCH),
+            new Rotation2d(getHeadingRadians())
         );
     }
 
@@ -132,5 +136,12 @@ public class Drive extends SubsystemBase {
     @Override
     public void periodic() {
         pinpoint.update();
+
+        telemetry.addData("Device ID", getDeviceID());
+        telemetry.addData("Heading (Degrees)", getHeadingDegrees());
+        telemetry.addData("Pose", getPose());
+        telemetry.addData("Pinpoint Status", getStatus());
+        telemetry.update();
     }
+
 }

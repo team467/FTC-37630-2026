@@ -13,7 +13,6 @@ import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 @TeleOp(name = "Orchestrator")
 public class Orchestrator extends CommandOpMode {
@@ -28,8 +27,6 @@ public class Orchestrator extends CommandOpMode {
     private Turret turret;
     private Vision vision;
 
-    private boolean tagVisible = false;
-    private long lastFrameTime = 0;
     private double turretTargetAngle = 0;
     private double turretTargetRPM = 0;
 
@@ -87,13 +84,8 @@ public class Orchestrator extends CommandOpMode {
 
     // Angle to the closest tag, or the last angle if no tag is visible
     private double getTurretAngle() {
-        AprilTagDetection tag = vision.getBestDetection();
-        tagVisible = tag != null;
-
-        // Only change the angle when the camera has a new picture
-        if (tagVisible && tag.frameAcquisitionNanoTime != lastFrameTime) {
-            lastFrameTime = tag.frameAcquisitionNanoTime;
-            turretTargetAngle = Math.toRadians(tag.ftcPose.bearing);
+        if (isHiveVisible()) {
+            turretTargetAngle = Math.toRadians(vision.getHiveAngle());
             if (CAMERA_ON_TURRET) {
                 turretTargetAngle += turret.getCurrentAngleRadians();
             }
@@ -102,8 +94,13 @@ public class Orchestrator extends CommandOpMode {
         return Range.clip(turretTargetAngle, -MAX_TURRET_ANGLE, MAX_TURRET_ANGLE);
     }
 
+    // getHiveDistance() is -1 when no tag is visible
+    private boolean isHiveVisible() {
+        return vision.getHiveDistance() > 0;
+    }
+
     private boolean isAimed() {
-        return tagVisible
+        return isHiveVisible()
                 && Math.abs(turretTargetAngle - turret.getCurrentAngleRadians()) <= AIM_TOLERANCE;
     }
 

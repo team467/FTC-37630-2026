@@ -11,4 +11,15 @@ public class TurretConstants {
     public static final double VELOCITY_TOLERANCE = 75;
     public static final double GEAR_RATIO = 19.2;
 
+    // Shooting
+    public static final double TARGET_RPM = 25;
+    public static final double RPM_TOLERANCE_PERCENT = 0.15; // within 15% of the target
+
+    // Aiming
+    public static final boolean CAMERA_ON_TURRET = true; // false if the camera is on the robot body
+    public static final boolean TURRET_INVERTED = false; // flip if the turret turns away from the tag
+    public static final double AIM_TOLERANCE_DEGREES = 3;
+    public static final double MAX_TURRET_ANGLE_DEGREES = 90; // each way from the starting position
+    public static final double MAX_TURRET_POWER = 0.5;
+
 }

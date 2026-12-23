@@ -1,24 +1,21 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
-import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import java.util.function.DoubleSupplier;
 
 public class Turret extends SubsystemBase {
 
     private MotorEx turretMotor;
-    // F is 0 because it would push the turret off target whenever the angle isn't 0
-    PIDFController positionPIDF = new PIDFController(kP, kI, kD, 0);
+    PIDFController positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
     private MotorEx shooterMotor;
-    private double targetRPM = 0;
-    private boolean tagVisible = false;
-    private long lastFrameTime = 0;
+    private double targetVelocityTPS = 0;
+    private static final double VELOCITY_TOLERANCE = 75;
 
     private static final double TICKS_PER_REV = 312;
     private static final double TURRET_GEAR_RATIO = 4.1;
@@ -34,10 +31,9 @@ public class Turret extends SubsystemBase {
     private double targetAngleRad = 0.0;
     private double virtualDistanceInches = 0.0;
 
-    public void init(HardwareMap hardwareMap) {
+    public void init() {
 
         turretMotor = new MotorEx(hardwareMap, "turretMotor");
-        turretMotor.setInverted(TurretConstants.TURRET_INVERTED);
         turretMotor.resetEncoder();
 
 
@@ -52,58 +48,12 @@ public class Turret extends SubsystemBase {
         shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
         shooterMotor.setVeloCoefficients(1.1, 0, 0);
     }
-
-    // Keeps the turret pointed at the closest tag
-    public Command aim(Vision vision) {
-        return run(() -> aimAtTag(vision));
-    }
-
-    // Keeps aiming while the shooter wheel spins, then stops the wheel when the command ends
-    public Command aimAndShoot(Vision vision, double rpm) {
-        return runEnd(
-                () -> {
-                    aimAtTag(vision);
-                    shootAtRPM(rpm);
-                },
-                this::stopShooter
-        );
-    }
-
-    private void aimAtTag(Vision vision) {
-        AprilTagDetection tag = vision.getBestDetection();
-        tagVisible = tag != null;
-
-        // Only pick a new target when the camera has a new picture
-        if (tagVisible && tag.frameAcquisitionNanoTime != lastFrameTime) {
-            lastFrameTime = tag.frameAcquisitionNanoTime;
-            targetAngleRad = Math.toRadians(tag.ftcPose.bearing);
-
-            if (TurretConstants.CAMERA_ON_TURRET) {
-                targetAngleRad += getCurrentAngleRadians();
-            }
-        }
-
-        // With no tag, this holds the last target
-        moveToAngle(targetAngleRad);
-    }
-
-    public boolean isTagVisible() {
-        return tagVisible;
-    }
-
-    public boolean isAimed() {
-        return tagVisible && isAtTarget(TurretConstants.AIM_TOLERANCE_DEGREES);
-    }
-
-    public boolean isReadyToShoot() {
-        return isAimed() && isAtTargetVelocity();
-    }
-
     public Command shoot(double robotX, double robotY, double robotHeading, double hiveX, double hiveY) {
 
         return run(() -> {
             double angle = Math.atan2(hiveY - robotY, hiveX - robotX);
-            moveToAngle(angle);
+            double power = positionPIDF.calculate(getCurrentAngleRadians(), angle);
+            turretMotor.set(Range.clip(power, -1.0, 1.0));
 
             double distance = Math.sqrt(Math.pow(robotX - hiveX, 2) + Math.pow(robotY - hiveY, 2));
             shoot(distance);
@@ -115,12 +65,12 @@ public class Turret extends SubsystemBase {
         setVelocityRPM(rpm);
     }
 
-    private void moveToAngle(double angle) {
-        double currentAngle = getCurrentAngleRadians();
-        double maxAngle = Math.toRadians(TurretConstants.MAX_TURRET_ANGLE_DEGREES);
-        double safeAngle = Range.clip(angle, -maxAngle, maxAngle);
-        double power = positionPIDF.calculate(currentAngle, safeAngle);
-        turretMotor.set(Range.clip(power, -TurretConstants.MAX_TURRET_POWER, TurretConstants.MAX_TURRET_POWER));
+    public Command moveToAngle(DoubleSupplier angle) {
+        return run(() -> {
+            double currentAngle = getCurrentAngleRadians();
+            double power = positionPIDF.calculate(currentAngle, angle.getAsDouble());
+            turretMotor.set(Range.clip(power, -1.0, 1.0));
+        });
     }
     public boolean isAtTarget(double toleranceDegrees) {
         double error = Math.abs(angleWrap(targetAngleRad - getCurrentAngleRadians()));
@@ -141,7 +91,6 @@ public class Turret extends SubsystemBase {
         setVelocityRPM(rpm);
     }
     public void setVelocityRPM(double rpm) {
-        targetRPM = Math.abs(rpm);
         double cpr = shooterMotor.getCPR();
 
         shooterMotor.setVelocity((Math.abs(rpm) * cpr / 60.0) * 11/10);
@@ -155,18 +104,25 @@ public class Turret extends SubsystemBase {
     }
 
     public boolean isAtTargetVelocity() {
-        if (targetRPM == 0) return false;
+        if (targetVelocityTPS <= 0) return false;
 
-        double error = Math.abs(Math.abs(getRPM()) - targetRPM);
-        return error <= targetRPM * TurretConstants.RPM_TOLERANCE_PERCENT;
+        return Math.abs(
+                Math.abs(shooterMotor.getVelocity()) - targetVelocityTPS
+        ) <= VELOCITY_TOLERANCE;
     }
 
     public double getTargetRPM() {
-        return targetRPM;
-    }
+        double cpr = shooterMotor.getCPR();
 
-    public void stopShooter() {
-        targetRPM = 0;
-        shooterMotor.stopMotor();
+        return targetVelocityTPS / cpr * 60.0;
+
+    }
+    public Command stopShooter() {
+
+        return run(() -> {
+            targetVelocityTPS = 0;
+            shooterMotor.stopMotor();
+        });
+        
     }
 }

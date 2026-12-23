@@ -51,10 +51,6 @@ public class Turret extends SubsystemBase {
     public Command shoot(double robotX, double robotY, double robotHeading, double hiveX, double hiveY) {
 
         return run(() -> {
-            double angle = Math.atan2(hiveY - robotY, hiveX - robotX);
-            double power = positionPIDF.calculate(getCurrentAngleRadians(), angle);
-            turretMotor.set(Range.clip(power, -1.0, 1.0));
-
             double distance = Math.sqrt(Math.pow(robotX - hiveX, 2) + Math.pow(robotY - hiveY, 2));
             shoot(distance);
         });

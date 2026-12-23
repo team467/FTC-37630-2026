@@ -21,7 +21,7 @@ public class Orchestrator extends CommandOpMode {
     private static final double RPM_TOLERANCE = TARGET_RPM * 0.15;
     private static final double AIM_TOLERANCE = Math.toRadians(3);
     private static final double MAX_TURRET_ANGLE = Math.toRadians(90);
-    private static final boolean CAMERA_ON_TURRET = true; // false if the camera is on the robot body
+    private static final boolean CAMERA_ON_TURRET = true;
 
     private Drive drive;
     private Turret turret;
@@ -60,10 +60,8 @@ public class Orchestrator extends CommandOpMode {
         driver.getGamepadButton(GamepadKeys.Button.B)
                 .toggleWhenPressed(intake.startServos(), intake.stopServos());
 
-        // The turret always aims at the closest tag
         turret.setDefaultCommand(turret.moveToAngle(this::getTurretAngle));
 
-        // Hold right bumper: spin the shooter (the turret keeps aiming)
         // stopShooter() never ends, so the timeout lets the turret go back to aiming
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenHeld(Commands.runEnd(
@@ -75,14 +73,12 @@ public class Orchestrator extends CommandOpMode {
                 ))
                 .whenReleased(turret.stopShooter().withTimeout(50));
 
-        // The indexer feeds by itself when the turret is ready, or while left bumper is held
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .or(new Trigger(this::isReadyToShoot))
                 .whenActive(indexer.forward())
                 .whenInactive(indexer.stop());
     }
 
-    // Angle to the closest tag, or the last angle if no tag is visible
     private double getTurretAngle() {
         if (isHiveVisible()) {
             turretTargetAngle = Math.toRadians(vision.getHiveAngle());
@@ -94,7 +90,6 @@ public class Orchestrator extends CommandOpMode {
         return Range.clip(turretTargetAngle, -MAX_TURRET_ANGLE, MAX_TURRET_ANGLE);
     }
 
-    // getHiveDistance() is -1 when no tag is visible
     private boolean isHiveVisible() {
         return vision.getHiveDistance() > 0;
     }

@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.seattlesolvers.solverslib.command.Command;
+import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.Commands;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.button.Trigger;
@@ -18,12 +18,16 @@ import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
 public class Orchestrator extends CommandOpMode {
 
     private static final double TARGET_RPM = 25;
-    private static final double RPM_TOLERANCE = 75;
+    private static final double RPM_TOLERANCE = TARGET_RPM * 0.15;
+    private static final double AIM_TOLERANCE = Math.toRadians(3);
+    private static final double MAX_TURRET_ANGLE = Math.toRadians(90);
+    private static final boolean CAMERA_ON_TURRET = true;
 
     private Drive drive;
     private Turret turret;
     private Vision vision;
 
+    private double turretTargetAngle = 0;
     private double turretTargetRPM = 0;
 
     @Override
@@ -56,31 +60,48 @@ public class Orchestrator extends CommandOpMode {
         driver.getGamepadButton(GamepadKeys.Button.B)
                 .toggleWhenPressed(intake.startServos(), intake.stopServos());
 
-        Command turretOn = Commands.startEnd(
-                () -> {
-                    turretTargetRPM = TARGET_RPM;
-                    turret.shootAtRPM(TARGET_RPM);
-                },
-                () -> {
-                    turretTargetRPM = 0;
-                    turret.stopShooter();
-                }
-        );
-        Command turretOff = Commands.runOnce(() -> {
-            turretTargetRPM = 0;
-            turret.stopShooter();
-        });
+        turret.setDefaultCommand(turret.moveToAngle(this::getTurretAngle));
+
+        // stopShooter() never ends, so the timeout lets the turret go back to aiming
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .toggleWhenPressed(turretOn, turretOff);
+                .whenHeld(Commands.runEnd(
+                        () -> {
+                            turretTargetRPM = TARGET_RPM;
+                            turret.shootAtRPM(TARGET_RPM);
+                        },
+                        () -> turretTargetRPM = 0
+                ))
+                .whenReleased(turret.stopShooter().withTimeout(50));
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
-                .or(new Trigger(this::isTurretAtTarget))
+                .or(new Trigger(this::isReadyToShoot))
                 .whenActive(indexer.forward())
                 .whenInactive(indexer.stop());
     }
 
-    private boolean isTurretAtTarget() {
-        return turretTargetRPM > 0
+    private double getTurretAngle() {
+        if (isHiveVisible()) {
+            turretTargetAngle = Math.toRadians(vision.getHiveAngle());
+            if (CAMERA_ON_TURRET) {
+                turretTargetAngle += turret.getCurrentAngleRadians();
+            }
+        }
+
+        return Range.clip(turretTargetAngle, -MAX_TURRET_ANGLE, MAX_TURRET_ANGLE);
+    }
+
+    private boolean isHiveVisible() {
+        return vision.getHiveDistance() > 0;
+    }
+
+    private boolean isAimed() {
+        return isHiveVisible()
+                && Math.abs(turretTargetAngle - turret.getCurrentAngleRadians()) <= AIM_TOLERANCE;
+    }
+
+    private boolean isReadyToShoot() {
+        return isAimed()
+                && turretTargetRPM > 0
                 && Math.abs(Math.abs(turret.getRPM()) - turretTargetRPM) <= RPM_TOLERANCE;
     }
 
@@ -88,6 +109,8 @@ public class Orchestrator extends CommandOpMode {
     public void run() {
         super.run();
         telemetry.addData("Heading", drive.getHeadingDegrees());
+        telemetry.addData("Turret Aimed", isAimed());
+        telemetry.addData("Shooter RPM", turret.getRPM());
         telemetry.update();
     }
 

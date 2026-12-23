@@ -7,6 +7,8 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
+import java.util.function.DoubleSupplier;
+
 public class Turret extends SubsystemBase {
 
     private MotorEx turretMotor;
@@ -49,9 +51,6 @@ public class Turret extends SubsystemBase {
     public Command shoot(double robotX, double robotY, double robotHeading, double hiveX, double hiveY) {
 
         return run(() -> {
-            double angle = Math.atan2(hiveY - robotY, hiveX - robotX);
-            moveToAngle(angle);
-
             double distance = Math.sqrt(Math.pow(robotX - hiveX, 2) + Math.pow(robotY - hiveY, 2));
             shoot(distance);
         });
@@ -62,10 +61,12 @@ public class Turret extends SubsystemBase {
         setVelocityRPM(rpm);
     }
 
-    private void moveToAngle(double angle) {
-        double currentAngle = getCurrentAngleRadians();
-        double power = positionPIDF.calculate(currentAngle, angle);
-        turretMotor.set(Range.clip(power, -1.0, 1.0));
+    public Command moveToAngle(DoubleSupplier angle) {
+        return run(() -> {
+            double currentAngle = getCurrentAngleRadians();
+            double power = positionPIDF.calculate(currentAngle, angle.getAsDouble());
+            turretMotor.set(Range.clip(power, -1.0, 1.0));
+        });
     }
     public boolean isAtTarget(double toleranceDegrees) {
         double error = Math.abs(angleWrap(targetAngleRad - getCurrentAngleRadians()));

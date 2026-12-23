@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.autos.corner_red;
 
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.api.PoseFactory;
@@ -10,14 +11,14 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.api.Paths;
 import com.pedropathing.paths.interpolator.Interpolator;
 
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
-import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
+import org.firstinspires.ftc.teamcode.mechanisms.Turret.Turret;
+
 public class RedAlliancePathing implements SequentialCommandGroup {
     private final PoseFactory p = PoseFactory.degrees();
-    private final Pose start = p.of(62.4, 15.3, -90);
+    public final Pose start = p.of(62.4, 15.3, -90);
     private final Pose bFlowerLoc = p.of(94.6, 12.6, -90);
     private final Pose rFlowerLoc = p.of(46.8, 128.9, 90);
     private final Pose collectFarPrep = p.of(58.1, 80.4, 90);
@@ -83,70 +84,38 @@ public class RedAlliancePathing implements SequentialCommandGroup {
             .linear(collectFarEnd, park);
     }
 
+    private final long INTAKE_FLOWER_MS = 2000;
     private Follower follower;
     private Drive drive;
     private Intake intake;
     private Indexer indexer;
-    private Shooter shooter;
+    private Turret shooter;
 
     public RedAlliancePathing(
         Follower follower,
         Drive drive,
         Intake intake,
         Indexer indexer,
-        Shooter shooter
+        Turret shooter
     ) {
         addCommands(
-            //
+            // Start Intake, Indexer, & Turret
             new FollowPathCommand(follower, bFlower()),
-            new FollowPathCommand(follower,)
+            new WaitCommand(INTAKE_FLOWER_MS),
+            new FollowPathCommand(follower, rFlower()),
+            new WaitCommand(INTAKE_FLOWER_MS),
+            new FollowPathCommand(follower, prepCollect1()),
+            new FollowPathCommand(follower, collect1()),
+            new FollowPathCommand(follower, rGarden()),
+            new WaitCommand(INTAKE_FLOWER_MS),
+            new FollowPathCommand(follower, prepCollect2()),
+            new FollowPathCommand(follower, collect2()),
+            new FollowPathCommand(follower, bGarden()),
+            new WaitCommand(INTAKE_FLOWER_MS),
+            new FollowPathCommand(follower, prepCollect3()),
+            new FollowPathCommand(follower, collect1()),
+            new FollowPathCommand(follower, park())
         );
-    }
-    public void init(HardwareMap hardwareMap) {
-        follower = org.firstinspires.ftc.teamcode.pedro.Constants.create(hardwareMap);
-        follower.setPose(start);
-        follower.update();
-    }
-
-    public void loop() {
-        follower.update();
-    }
-}
-
-
-
-
-public class AutoMode {
-    @Override
-    public void init() {
-        CommandScheduler.getInstance().reset();
-        follower = new Follower(HardwareMap hardwareMap);
-        follower.setPose(startRed);
-        driveSubsystem = new Drive();
-        intakeSubsystem = new Intake(hardwareMap);
-        shooterSubsystem = new Shooter();
-        shooterSubsystem.init(hardwareMap);
-        Path path0 = Paths.line(startRed, endRed).tangent();
-        Path path1 = Paths.line(endRed, endPosRed).tangent();
-        Path path2 = Paths.line(endPosRed, endTurnRed).tangent();
-        Path path3 = Paths.line(endTurnRed, endShootRed).tangent();
-        SequentialCommandGroup autoGroup = new SequentialCommandGroup(
-                new FollowPathCommand(follower, path0),
-                new FollowPathCommand(follower, path1),
-                new FollowPathCommand(follower, path2),
-                new FollowPathCommand(follower, path3),
-                new WaitCommand(SHOOTER_SPINUP_SECONDS),
-                new InstantCommand(() -> shooterSubsystem.setVelocityRPM(3000)));
-
-        CommandScheduler.getInstance().schedule(autoGroup);
-    }
-    @Override
-    public void loop() {
-
-        CommandScheduler.getInstance().run();
-
-        follower.update();
-
-
+        addRequirements(drive, intake, indexer, shooter);
     }
 }

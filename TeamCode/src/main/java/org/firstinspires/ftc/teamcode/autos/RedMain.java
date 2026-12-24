@@ -15,7 +15,7 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import java.util.function.Function;
 
-@Autonomous(name = "Hi", group = "AutoOp")
+@Autonomous(name = "Evin-RedMain", group = "AutoOp")
 public class RedMain extends AutonomousOpModeTemplate {
     PoseFactory p = PoseFactory.degrees();
     Pose startPose = p.of(62.4, 15.3, -90);

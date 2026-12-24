@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.autos;
 
+import java.util.function.Function;
 import com.pedropathing.math.Pose;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 
@@ -12,13 +13,13 @@ import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
 import org.firstinspires.ftc.teamcode.mechanisms.Turret.Turret;
 
-public class Op extends CommandOpMode {
+public class AutonomousOpModeTemplate extends CommandOpMode {
     private Follower follower;
     private Intake intake;
     private Indexer indexer;
     private Turret turret;
-    private Pose startPose;
-    private SequentialCommandGroup route;
+    protected Pose startPose;
+    protected Function<Follower, SequentialCommandGroup> route;
 
     @Override
     public void initialize() {
@@ -30,7 +31,7 @@ public class Op extends CommandOpMode {
         turret = new Turret();
         schedule(new SequentialCommandGroup(
             new ParallelDeadlineGroup(
-                RedPathing.route(follower),
+                route.apply(follower),
                 indexer.forward(),
                 intake.startMotor(),
                 intake.startServos(),

@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.mechanisms.vision;
 import android.util.Size;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.seattlesolvers.solverslib.geometry.Translation2d;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -12,8 +11,6 @@ import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
-import java.lang.reflect.Array;
-import java.util.HashMap;
 import java.util.List;
 
 public final class Vision implements AutoCloseable {
@@ -24,44 +21,40 @@ public final class Vision implements AutoCloseable {
     private final VisionPortal portal;
 
     private static final int[] RED_LIST = {
-            30, 31, 32, 33,  // Far-side red cell
-            34, 35, 36, 37   // Audience-side red cell
+        30, 31, 32, 33,  // Far-side red cell
+        34, 35, 36, 37   // Audience-side red cell
     };
 
     public Vision(HardwareMap hardwareMap) {
         processor = new AprilTagProcessor.Builder()
-                .setOutputUnits(
-                        DistanceUnit.INCH,
-                        AngleUnit.DEGREES
-                )
-                .build();
+            .setOutputUnits(
+                DistanceUnit.INCH,
+                AngleUnit.DEGREES
+            )
+            .build();
 
         portal = new VisionPortal.Builder()
-                .setCamera(
-                        hardwareMap.get(
-                                WebcamName.class,
-                                CAMERA_NAME
-                        )
+            .setCamera(
+                hardwareMap.get(
+                    WebcamName.class,
+                    CAMERA_NAME
                 )
-                .setCameraResolution(new Size(640, 480))
-                .enableLiveView(true)
-                .addProcessor(processor)
-                .build();
+            )
+            .setCameraResolution(new Size(640, 480))
+            .enableLiveView(true)
+            .addProcessor(processor)
+            .build();
     }
 
     public AprilTagDetection getBestDetection() {
-        List<AprilTagDetection> detections =
-                processor.getDetections();
+        List<AprilTagDetection> detections = processor.getDetections();
 
         AprilTagDetection best = null;
 
         for (AprilTagDetection detection : detections) {
-            if (detection.ftcPose == null) {
-                continue;
-            }
+            if (detection.ftcPose == null) { continue; }
 
-            if (best == null ||
-                    detection.ftcPose.range < best.ftcPose.range) {
+            if (best == null || detection.ftcPose.range < best.ftcPose.range) {
                 best = detection;
             }
         }
@@ -72,9 +65,7 @@ public final class Vision implements AutoCloseable {
     public double getHiveDistance() {
         AprilTagDetection detection = getBestDetection();
 
-        if (detection == null) {
-            return -1;
-        }
+        if (detection == null) { return -1; }
 
         return detection.ftcPose.range;
     }
@@ -82,11 +73,17 @@ public final class Vision implements AutoCloseable {
     public double getHiveAngle() {
         AprilTagDetection detection = getBestDetection();
 
-        if (detection == null) {
-            return -1;
-        }
+        if (detection == null) { return -1; }
 
         return detection.ftcPose.bearing;
+    }
+
+    public byte getHiveStatus() {
+    /* Returns 0 if downwards-facing cell is audience-facing, else 1. */
+        AprilTagDetection detection = getBestDetection();
+
+        if (detection == null) { return -1; }
+        return detection.ftcPose.elevation + 50;
     }
     
     @Override

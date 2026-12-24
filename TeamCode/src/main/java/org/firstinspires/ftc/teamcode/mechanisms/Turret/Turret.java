@@ -16,15 +16,11 @@ public class Turret {
     private static final double TURRET_GEAR_RATIO = 4.1;
     private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
     private static double kP = 0.8;
-    private static double kF = 0.8;
     private static double kD = 0.05;
     private static double kI = 0;
     private static double kF_Chassis = 0.15;
 
-    private double lastError = 0.0;
-    private double integralSum;
     private double targetAngleRad = 0.0;
-    private double virtualDistanceInches = 0.0;
 
     public void init() {
 

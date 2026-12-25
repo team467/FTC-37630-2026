@@ -14,8 +14,8 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import java.util.function.Function;
 
-@Autonomous(name = "Evin-BlueMain", group = "AutoOp")
-public class BlueMain extends AutonomousOpModeTemplate {
+@Autonomous(name = "EvinV2-Blue", group = "AutoOp")
+public class EvinV2_Blue extends AutonomousOpModeTemplate {
     PoseFactory poseFactory = PoseFactory.degrees();
     Pose startPose = poseFactory.of(79.1, 126.2, 90);
     Pose redFarFlower = poseFactory.of(46.8, 128.9, 90);

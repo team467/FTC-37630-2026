@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.mechanisms.vision;
 import android.util.Size;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.seattlesolvers.solverslib.geometry.Translation2d;
+import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -16,12 +16,13 @@ import java.lang.reflect.Array;
 import java.util.HashMap;
 import java.util.List;
 
-public final class Vision implements AutoCloseable {
+public final class Vision extends SubsystemBase implements AutoCloseable {
 
     private static final String CAMERA_NAME = "webcam";
 
     private final AprilTagProcessor processor;
     private final VisionPortal portal;
+    private AprilTagDetection bestDetection;
 
     private static final int[] RED_LIST = {
             30, 31, 32, 33,  // Far-side red cell
@@ -49,7 +50,8 @@ public final class Vision implements AutoCloseable {
                 .build();
     }
 
-    public AprilTagDetection getBestDetection() {
+    @Override
+    public void periodic() {
         List<AprilTagDetection> detections =
                 processor.getDetections();
 
@@ -66,7 +68,11 @@ public final class Vision implements AutoCloseable {
             }
         }
 
-        return best;
+        bestDetection = best;
+    }
+
+    public AprilTagDetection getBestDetection() {
+        return bestDetection;
     }
 
     public double getHiveDistance() {

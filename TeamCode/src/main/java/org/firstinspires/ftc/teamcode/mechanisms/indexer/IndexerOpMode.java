@@ -16,9 +16,8 @@ public class IndexerOpMode extends CommandOpMode {
         indexer = new Indexer(hardwareMap, telemetry);
         driverOp = new GamepadEx(gamepad1);
 
-        // Press X to start the indexer, release to stop it
         driverOp.getGamepadButton(GamepadKeys.Button.X)
-                .whenPressed(indexer.start())
+                .whenPressed(indexer.forward())
                 .whenReleased(indexer.stop());
     }
 

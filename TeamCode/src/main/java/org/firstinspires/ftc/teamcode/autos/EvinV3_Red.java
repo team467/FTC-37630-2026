@@ -9,8 +9,6 @@ import com.pedropathing.paths.interpolator.Interpolator;
 import com.pedropathing.follower.Follower;
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_FLOWER_MS;
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_GARDEN_MS;
-import static org.firstinspires.ftc.teamcode.autos.AutosConstants.SHOOT_MS;
-import static org.firstinspires.ftc.teamcode.autos.AutosConstants.TIP_MS;
 
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
@@ -20,7 +18,7 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import java.util.function.Function;
 
-@Autonomous(name = "EvinV3-Red", group = "AutoOp")
+@Autonomous(name = "Evin-Red", group = "AutoOp")
 public class EvinV3_Red extends AutonomousOpModeTemplate {
     PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -102,7 +100,7 @@ public class EvinV3_Red extends AutonomousOpModeTemplate {
     Function<Follower, SequentialCommandGroup> route =
         follower -> new SequentialCommandGroup(
             new ParallelCommandGroup(
-                new WaitCommand(3 * SHOOT_MS + TIP_MS),
+                new WaitCommand(3 * AutosConstants.SHOOT_MS + AutosConstants.TIP_MS),
                 new FollowPathCommand(follower, collectPrep())
             ),
             new FollowPathCommand(follower, redFarFlower()),

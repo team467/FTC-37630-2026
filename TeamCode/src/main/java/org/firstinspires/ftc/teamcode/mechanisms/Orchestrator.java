@@ -28,7 +28,6 @@ public class Orchestrator extends OpMode {
     private Intake intake;
     private Turret turret;
 
-    private boolean lastDpadDown = false;
     private double aimAngleRad = Double.NaN;
 
     private boolean intakeOn = false;
@@ -99,18 +98,14 @@ public class Orchestrator extends OpMode {
 
         lastRightBumper = gamepad1.right_bumper;
 
-        // Turret auto-aim: hold dpad_down to track the hive
-        if (gamepad1.dpad_down) {
-            aimAngleRad = turret.autoAim(vision);
+        // Turret always tracks the hive
+        aimAngleRad = turret.autoAim(vision);
 
-            if (!Double.isNaN(aimAngleRad)) {
-                turret.moveToAngle(aimAngleRad);
-            }
-        } else if (lastDpadDown) {
+        if (Double.isNaN(aimAngleRad)) {
             turret.stopMotor();
+        } else {
+            turret.moveToAngle(aimAngleRad);
         }
-
-        lastDpadDown = gamepad1.dpad_down;
 
         // Shooter readiness
         double currentRPM = shooter.getRPM();

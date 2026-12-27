@@ -1,14 +1,11 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.seattlesolvers.solverslib.command.Command;
-import com.seattlesolvers.solverslib.command.Commands;
-import com.seattlesolvers.solverslib.command.CommandOpMode;
-import com.seattlesolvers.solverslib.command.button.Trigger;
-import com.seattlesolvers.solverslib.gamepad.GamepadEx;
-import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
+import static org.firstinspires.ftc.teamcode.mechanisms.shooter.ShooterConstants.TARGET_RPM;
 
-import org.firstinspires.ftc.teamcode.mechanisms.Turret.Turret;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
+
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
@@ -19,11 +16,10 @@ import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
 @TeleOp(name = "Orchestrator")
 public class Orchestrator extends OpMode {
 
-    private static final double TARGET_RPM = 25;
-    private static final double RPM_TOLERANCE = 75;
+    private final Drive drive = new Drive();
+    private Indexer indexer;
+    private final Shooter shooter = new Shooter();
 
-    private Drive drive;
-    private Turret turret;
     private Vision vision;
     private Intake intake;
     private Turret turret;
@@ -38,7 +34,7 @@ public class Orchestrator extends OpMode {
 
     private boolean indexerRunning = false;
 
-    private double turretTargetRPM = 0;
+    private static final double SHOOTER_TOLERANCE_RPM = 75;
 
     @Override
     public void init() {
@@ -98,7 +94,6 @@ public class Orchestrator extends OpMode {
 
         lastRightBumper = gamepad1.right_bumper;
 
-        // Turret always tracks the hive
         aimAngleRad = turret.autoAim(vision);
 
         if (Double.isNaN(aimAngleRad)) {
@@ -141,56 +136,17 @@ public class Orchestrator extends OpMode {
 
         telemetry.addData("Shooter RPM", "%.0f RPM", currentRPM);
 
-        GamepadEx driver = new GamepadEx(gamepad1);
-
-        drive.setDefaultCommand(Commands.runEnd(
-                () -> drive.driveFieldRelative(
-                        (double) gamepad1.left_stick_y,
-                        (double) -gamepad1.left_stick_x,
-                        (double) gamepad1.right_stick_x
-                ),
-                drive::stop,
-                drive
-        ));
-
-        driver.getGamepadButton(GamepadKeys.Button.A)
-                .toggleWhenPressed(intake.startMotor(), intake.stopMotor());
-
-        driver.getGamepadButton(GamepadKeys.Button.B)
-                .toggleWhenPressed(intake.startServos(), intake.stopServos());
-
-        Command turretOn = Commands.startEnd(
-                () -> {
-                    turretTargetRPM = TARGET_RPM;
-                    turret.shootAtRPM(TARGET_RPM);
-                },
-                () -> {
-                    turretTargetRPM = 0;
-                    turret.stopShooter();
-                }
+        telemetry.addData(
+                "Shooter Velocity",
+                "%.0f ticks/sec",
+                shooter.getVelocityTicksPerSecond()
         );
-        Command turretOff = Commands.runOnce(() -> {
-            turretTargetRPM = 0;
-            turret.stopShooter();
-        });
-        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .toggleWhenPressed(turretOn, turretOff);
-
-        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
-                .or(new Trigger(this::isTurretAtTarget))
-                .whenActive(indexer.forward())
-                .whenInactive(indexer.stop());
-    }
 
         telemetry.addData("Pose", drive.getPose());
         telemetry.addData("AprilTag Distance", vision.getHiveDistance());
         telemetry.addData("AprilTag Angle", vision.getHiveAngle());
         telemetry.addData("Aim Angle", "%.1f deg", Math.toDegrees(aimAngleRad));
 
-    @Override
-    public void run() {
-        super.run();
-        telemetry.addData("Heading", drive.getHeadingDegrees());
         telemetry.update();
     }
 

@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
+import org.firstinspires.ftc.teamcode.mechanisms.Turret.Turret;
 import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
 
 @TeleOp(name = "Orchestrator")
@@ -21,6 +22,10 @@ public class Orchestrator extends OpMode {
 
     private Vision vision;
     private Intake intake;
+    private Turret turret;
+
+    private boolean lastDpadDown = false;
+    private double aimAngleRad = Double.NaN;
 
     private boolean intakeOn = false;
     private boolean lastA = false;
@@ -39,6 +44,8 @@ public class Orchestrator extends OpMode {
         shooter.init(hardwareMap);
 
         intake = new Intake(hardwareMap);
+        turret = new Turret();
+        turret.init();
         vision = new Vision(hardwareMap, drive::setPose);
 
         telemetry.addLine("SuperOpMode initialized");
@@ -88,6 +95,19 @@ public class Orchestrator extends OpMode {
 
         lastRightBumper = gamepad1.right_bumper;
 
+        // Turret auto-aim: hold dpad_down to track the hive
+        if (gamepad1.dpad_down) {
+            aimAngleRad = turret.autoAim(vision);
+
+            if (!Double.isNaN(aimAngleRad)) {
+                turret.moveToAngle(aimAngleRad);
+            }
+        } else if (lastDpadDown) {
+            turret.stopMotor();
+        }
+
+        lastDpadDown = gamepad1.dpad_down;
+
         // Shooter readiness
         double currentRPM = shooter.getRPM();
 
@@ -131,6 +151,7 @@ public class Orchestrator extends OpMode {
         telemetry.addData("Pose", drive.getPose());
         telemetry.addData("AprilTag Distance", vision.getHiveDistance());
         telemetry.addData("AprilTag Angle", vision.getHiveAngle());
+        telemetry.addData("Aim Angle", "%.1f deg", Math.toDegrees(aimAngleRad));
 
         telemetry.update();
     }
@@ -144,6 +165,7 @@ public class Orchestrator extends OpMode {
         CommandScheduler.getInstance().run();
         CommandScheduler.getInstance().cancelAll();
         shooter.stop();
+        turret.stopMotor();
         vision.close();
     }
 }

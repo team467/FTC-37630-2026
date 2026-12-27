@@ -4,6 +4,9 @@ import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
+import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+
 public class Turret {
 
     private MotorEx turretMotor;
@@ -12,29 +15,25 @@ public class Turret {
     private double targetVelocityTPS = 0;
     private static final double VELOCITY_TOLERANCE = 75;
 
+    // Turret position relative to the camera in the robot frame (inches).
+    // X = forward, Y = left. Both zero means turret and camera share a position.
+    private static final double TURRET_OFFSET_X = 0.0;
+    private static final double TURRET_OFFSET_Y = 0.0;
+
     private static final double TICKS_PER_REV = 312;
     private static final double TURRET_GEAR_RATIO = 4.1;
     private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
     private static double kP = 0.8;
-    private static double kF = 0.8;
     private static double kD = 0.05;
     private static double kI = 0;
     private static double kF_Chassis = 0.15;
 
-    private double lastError = 0.0;
-    private double integralSum;
     private double targetAngleRad = 0.0;
-    private double virtualDistanceInches = 0.0;
 
     public void init() {
 
         turretMotor = new MotorEx(hardwareMap, "turretMotor");
         turretMotor.resetEncoder();
-
-
-        //turretMotor.setRunMode(MotorEx.RunMode.PositionControl);
-        //turretMotor.setPositionCoefficient(0.05);
-        //turretMotor.setPositionTolerance(5);
 
         turretMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
         shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
@@ -57,13 +56,40 @@ public class Turret {
     }
 
     public void moveToAngle(double angle) {
+        targetAngleRad = angle;
         double currentAngle = getCurrentAngleRadians();
         double power = positionPIDF.calculate(currentAngle, angle);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
     }
+    
     public boolean isAtTarget(double toleranceDegrees) {
         double error = Math.abs(angleWrap(targetAngleRad - getCurrentAngleRadians()));
         return error <= Math.toRadians(toleranceDegrees);
+    }
+
+    public double autoAim(Vision vision) {
+        AprilTagDetection detection = vision.getBestDetection();
+
+        if (detection == null || detection.ftcPose == null) {
+            return Double.NaN;
+        }
+
+        double range = detection.ftcPose.range;
+        double bearing = Math.toRadians(
+                detection.ftcPose.bearing
+        );
+
+        if (!Double.isFinite(range) || range <= 0) {
+            return Double.NaN;
+        }
+
+        double tagX = range * Math.cos(bearing);
+        double tagY = range * Math.sin(bearing);
+
+        return Math.atan2(
+                tagY - TURRET_OFFSET_Y,
+                tagX - TURRET_OFFSET_X
+        );
     }
 
     public double getCurrentAngleRadians() {
@@ -106,6 +132,11 @@ public class Turret {
         return targetVelocityTPS / cpr * 60.0;
 
     }
+    
+    public void stopMotor() {
+        turretMotor.stopMotor();
+    }
+
     public void stopShooter() {
         targetVelocityTPS = 0;
         shooterMotor.stopMotor();

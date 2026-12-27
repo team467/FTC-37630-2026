@@ -1,16 +1,15 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.util.Range;
+import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.geometry.Pose2d;
 import com.seattlesolvers.solverslib.geometry.Rotation2d;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+public class Turret extends SubsystemBase {
 
 public class Turret {
     private static final GoBildaPinpointDriver.GoBildaOdometryPods POD_TYPE =
@@ -49,9 +48,23 @@ private GoBildaPinpointDriver pinpoint;
                 GoBildaPinpointDriver.EncoderDirection.FORWARD
         );
     }
+    public Command shoot(double robotX, double robotY, double robotHeading, double hiveX, double hiveY) {
 
+        return run(() -> {
+            double angle = Math.atan2(hiveY - robotY, hiveX - robotX);
+            moveToAngle(angle);
 
-    public void moveToAngle(double angle) {
+            double distance = Math.sqrt(Math.pow(robotX - hiveX, 2) + Math.pow(robotY - hiveY, 2));
+            shoot(distance);
+        });
+    }
+
+    private void shoot(double distance) {
+        double rpm = distance;
+        setVelocityRPM(rpm);
+    }
+
+    private void moveToAngle(double angle) {
         double currentAngle = getCurrentAngleRadians();
         double power = positionPIDF.calculate(currentAngle, angle);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
@@ -97,4 +110,18 @@ private GoBildaPinpointDriver pinpoint;
         );
     }
 
+    public double getTargetRPM() {
+        double cpr = shooterMotor.getCPR();
+
+        return targetVelocityTPS / cpr * 60.0;
+
+    }
+    public Command stopShooter() {
+
+        return run(() -> {
+            targetVelocityTPS = 0;
+            shooterMotor.stopMotor();
+        });
+        
+    }
 }

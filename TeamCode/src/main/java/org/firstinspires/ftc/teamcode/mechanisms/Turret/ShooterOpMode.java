@@ -18,7 +18,7 @@ public class ShooterOpMode extends CommandOpMode {
 
     @Override
     public void initialize() {
-        MotorEx shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
+        shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
         shooterMotor.setRunMode(MotorEx.RunMode.VelocityControl);
         shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
         telemetry.addData("Current", "Shooter Ready");
@@ -73,6 +73,8 @@ public class ShooterOpMode extends CommandOpMode {
 
     @Override
     public void run() {
+        telemetry.update();
+
         super.run();
             if (gamepad1.dpad_down) {
                 shoot(20);

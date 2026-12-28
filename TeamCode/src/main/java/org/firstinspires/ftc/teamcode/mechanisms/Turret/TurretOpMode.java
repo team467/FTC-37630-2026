@@ -15,10 +15,10 @@ public class TurretOpMode extends CommandOpMode {
     public double getCurrentAngleRadians() {
         return turretMotor.getCurrentPosition() / TICKS_PER_RADIAN;
     }
-    double currentAngle = getCurrentAngleRadians();
     private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
     public void moveToAngle(double angle) {
-        double power = positionPIDF.calculate(currentAngle, angle);
+        double currentAngle = getCurrentAngleRadians();
+        double power = positionPIDF.calculate( getCurrentAngleRadians(), angle);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
     }
 
@@ -34,16 +34,14 @@ public class TurretOpMode extends CommandOpMode {
     @Override
     public void run() {
         super.run();
-
-        while (opModeIsActive()) {
             if (gamepad1.dpad_left) {
-                moveToAngle(90);
+                moveToAngle(1.5);
             } else if (gamepad1.dpad_right) {
-                moveToAngle(-90);
+                moveToAngle(-1.5);
             }else {
                 turretMotor.resetEncoder();
             }
         }
 
     }
-}
+

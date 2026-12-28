@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
@@ -17,6 +18,7 @@ public class ShooterOpMode extends CommandOpMode {
 
     @Override
     public void initialize() {
+        MotorEx shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
         shooterMotor.setRunMode(MotorEx.RunMode.VelocityControl);
         shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
         telemetry.addData("Current", "Shooter Ready");
@@ -72,7 +74,6 @@ public class ShooterOpMode extends CommandOpMode {
     @Override
     public void run() {
         super.run();
-        while (opModeIsActive()) {
             if (gamepad1.dpad_down) {
                 shoot(20);
             } else if (gamepad1.dpad_up) {
@@ -84,4 +85,4 @@ public class ShooterOpMode extends CommandOpMode {
 
             }
         }
-    }
+

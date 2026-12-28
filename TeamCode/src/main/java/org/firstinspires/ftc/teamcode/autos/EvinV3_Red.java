@@ -17,12 +17,13 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 @Autonomous(name = "Evin-Red", group = "AutoOp")
 public class EvinV3_Red extends AutonomousOpModeTemplate {
     PoseFactory poseFactory = PoseFactory.degrees();
 
-    Pose startPose = poseFactory.of(84.1, 8.8, 90);
+    Pose super.startPose = poseFactory.of(84.1, 8.8, 90);
     Pose collectPrep = poseFactory.of(57.8, 8.8, 90);
     Pose collectPrepControl1 = poseFactory.of(84.1, 12.8, 0);
     Pose redFarFlower = poseFactory.of(46.8, 128.9, 90);
@@ -97,7 +98,8 @@ public class EvinV3_Red extends AutonomousOpModeTemplate {
         return Paths.curve(collectPrep_5, parkControl1, parkControl2, park).heading(Interpolator.piecewise().until(0.57, Interpolator.constant(parkSegment1Heading)).until(1, Interpolator.linear(parkSegment2Start, parkSegment2End)));
     }
 
-    Function<Follower, SequentialCommandGroup> route =
+    Supplier<Byte> targetCellSupplier = () -> (targetCell);
+    Function<Follower, SequentialCommandGroup> AutonomousOpModeTemplate.this.route =
         follower -> new SequentialCommandGroup(
             new ParallelCommandGroup(
                 new WaitCommand(3 * AutosConstants.SHOOT_MS + AutosConstants.TIP_MS),

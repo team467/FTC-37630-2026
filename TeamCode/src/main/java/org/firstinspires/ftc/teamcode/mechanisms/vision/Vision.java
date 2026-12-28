@@ -29,6 +29,14 @@ public final class Vision implements AutoCloseable {
     private static final double POSE_SET_MAX_RANGE_INCHES =
             DistanceUnit.INCH.fromMeters(2.0);
 
+    private static final double FIELD_LENGTH_INCHES = 144.0;
+    private static final double FIELD_WIDTH_INCHES = 144.0;
+
+    private static final double MAX_Z_ERROR_INCHES = 12.0;
+
+    private static final double LINEAR_STDDEV_BASELINE = 1.0;
+    private static final double ANGULAR_STDDEV_BASELINE = 1.0;
+
     private static final double CAMERA_X = 0.0;
     private static final double CAMERA_Y = 0.0;
     private static final double CAMERA_Z = 0.0;
@@ -95,6 +103,7 @@ public final class Vision implements AutoCloseable {
 
         AprilTagDetection best = null;
         AprilTagDetection bestPoseDetection = null;
+        double bestPoseStdDev = Double.POSITIVE_INFINITY;
 
         for (AprilTagDetection detection : detections) {
             if (detection.ftcPose == null) {
@@ -113,13 +122,17 @@ public final class Vision implements AutoCloseable {
             }
 
             if (detection.robotPose == null ||
-                    range > POSE_SET_MAX_RANGE_INCHES) {
+                    range > POSE_SET_MAX_RANGE_INCHES ||
+                    !acceptPose(detection)) {
                 continue;
             }
 
+            double stdDev = poseStdDev(range);
+
             if (bestPoseDetection == null ||
-                    range < bestPoseDetection.ftcPose.range) {
+                    stdDev < bestPoseStdDev) {
                 bestPoseDetection = detection;
+                bestPoseStdDev = stdDev;
             }
         }
 
@@ -131,6 +144,37 @@ public final class Vision implements AutoCloseable {
         if (bestPoseDetection != null) {
             maybeSetRobotPose(bestPoseDetection);
         }
+    }
+
+    private boolean acceptPose(AprilTagDetection detection) {
+        Position position = detection.robotPose
+                .getPosition()
+                .toUnit(DistanceUnit.INCH);
+
+        double x = position.x;
+        double y = position.y;
+        double z = position.z;
+
+        if (!Double.isFinite(x) ||
+                !Double.isFinite(y) ||
+                !Double.isFinite(z) ||
+                Math.abs(z) > MAX_Z_ERROR_INCHES ||
+                x < 0.0 ||
+                x > FIELD_LENGTH_INCHES ||
+                y < 0.0 ||
+                y > FIELD_WIDTH_INCHES) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private double poseStdDev(double rangeInches) {
+        double stdDevFactor = Math.pow(rangeInches, 2.0);
+        return Math.max(
+                LINEAR_STDDEV_BASELINE * stdDevFactor,
+                ANGULAR_STDDEV_BASELINE * stdDevFactor
+        );
     }
 
     public AprilTagDetection getBestDetection() {

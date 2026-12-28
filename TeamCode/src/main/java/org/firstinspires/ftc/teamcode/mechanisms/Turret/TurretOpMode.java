@@ -21,7 +21,7 @@ public class TurretOpMode extends LinearOpMode {
     }
     double currentAngle = getCurrentAngleRadians();
     private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
-    PIDFController positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
+    PIDFController positionPIDF = new PIDFController(0.8, 0, 0.05, 0.15);
     public void moveToAngle(double angle) {
         double power = positionPIDF.calculate(currentAngle, angle);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
@@ -29,7 +29,6 @@ public class TurretOpMode extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        PIDFController positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
         turretMotor = new MotorEx(hardwareMap, "turretMotor");
         turretMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
         turretMotor.resetEncoder();
@@ -45,9 +44,9 @@ public class TurretOpMode extends LinearOpMode {
 
         while (opModeIsActive()) {
             if (gamepad1.dpad_left) {
-                turretMotor.set(0.5);
+                moveToAngle(0.5);
             } else if (gamepad1.dpad_right) {
-                turretMotor.set(-0.5);
+                moveToAngle(-0.5);
             }else {
                 turretMotor.resetEncoder();
             }

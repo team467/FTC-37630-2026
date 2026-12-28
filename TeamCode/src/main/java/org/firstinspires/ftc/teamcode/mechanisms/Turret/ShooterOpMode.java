@@ -1,19 +1,13 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
-import static org.firstinspires.ftc.teamcode.mechanisms.Turret.Turret.kF_Chassis;
-import static org.firstinspires.ftc.teamcode.mechanisms.Turret.Turret.kI;
-import static org.firstinspires.ftc.teamcode.mechanisms.Turret.TurretConstants.kD;
-import static org.firstinspires.ftc.teamcode.mechanisms.Turret.TurretConstants.kP;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 
 @TeleOp(name = "Shooter OpMode")
 public class ShooterOpMode extends LinearOpMode {
-    private MotorEx turretMotor;
-    PIDFController positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
+    PIDFController positionPIDF = new PIDFController(0.8, 0, 0.05, 0.15);
     private MotorEx shooterMotor;
     private static final double TICKS_PER_REV = 360;
     private static final double TURRET_GEAR_RATIO = 4.1;
@@ -25,13 +19,12 @@ public class ShooterOpMode extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        PIDFController positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
+
         shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
         shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
 
         shooterMotor.setRunMode(MotorEx.RunMode.VelocityControl);
         shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
-        shooterMotor.setVeloCoefficients(1.1, 0, 0);
         shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
         telemetry.addData("Current", "Shooter Ready");
         telemetry.update();
@@ -43,30 +36,18 @@ public class ShooterOpMode extends LinearOpMode {
 
         while (opModeIsActive()) {
             if (gamepad1.dpad_down) {
-                shooterMotor.set(0.5);
+                shoot(20);
             } else if (gamepad1.dpad_up) {
-                shooterMotor.set(-0.5);
+                shoot(-20);
             } else {
                 shooterMotor.resetEncoder();
             }
         }
     }
 
-    public void shoot(double robotX, double robotY, double robotHeading, double hiveX, double hiveY) {
-        double angle = Math.atan2(hiveY - robotY, hiveX - robotX);
-        moveToAngle(angle);
 
-        double distance = Math.sqrt(Math.pow(robotX - hiveX, 2) + Math.pow(robotY - hiveY, 2));
-        shoot(distance);
-    }
     public double getCurrentAngleRadians() {
-        return turretMotor.getCurrentPosition() / TICKS_PER_RADIAN;
-    }
-    public void moveToAngle(double angle) {
-        double currentAngle = getCurrentAngleRadians();
-        double power = positionPIDF.calculate(currentAngle, angle);
-        turretMotor.set(Range.clip(power, -1.0, 1.0));
-
+        return shooterMotor.getCurrentPosition() / TICKS_PER_RADIAN;
     }
     public void shoot(double distance) {
         double rpm = distance;

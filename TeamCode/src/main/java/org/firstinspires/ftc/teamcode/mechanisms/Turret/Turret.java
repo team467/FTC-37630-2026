@@ -90,10 +90,10 @@ public class Turret extends SubsystemBase{
         double dy = hiveY - cameraY;
 
         if (dx == 0.0 && dy == 0.0) {
-            return Double.NaN;
+            return 0;
         }
 
-        return Math.atan2(dy, dx);
+        return angleWrap(Math.atan2(dy, dx) - robotHeading);
     }
 
     public double getCurrentAngleRadians() {
@@ -136,13 +136,11 @@ public class Turret extends SubsystemBase{
         return targetVelocityTPS / cpr * 60.0;
 
     }
-    
-    public void stopMotor() {
-        turretMotor.stopMotor();
-    }
 
-    public void stopShooter() {
-        targetVelocityTPS = 0;
-        shooterMotor.stopMotor();
+    public Command stopShooter() {
+        return run(() -> {
+            targetVelocityTPS = 0;
+            shooterMotor.stopMotor();
+        });
     }
 }

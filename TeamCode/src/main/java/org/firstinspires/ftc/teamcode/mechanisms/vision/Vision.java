@@ -31,6 +31,10 @@ public final class Vision implements AutoCloseable {
 
     private static final double FIELD_LENGTH_INCHES = 144.0;
     private static final double FIELD_WIDTH_INCHES = 144.0;
+    private static final double FIELD_X_MIN = -FIELD_LENGTH_INCHES / 2.0;
+    private static final double FIELD_X_MAX = FIELD_LENGTH_INCHES / 2.0;
+    private static final double FIELD_Y_MIN = -FIELD_WIDTH_INCHES / 2.0;
+    private static final double FIELD_Y_MAX = FIELD_WIDTH_INCHES / 2.0;
 
     private static final double MAX_Z_ERROR_INCHES = 12.0;
 
@@ -159,10 +163,10 @@ public final class Vision implements AutoCloseable {
                 !Double.isFinite(y) ||
                 !Double.isFinite(z) ||
                 Math.abs(z) > MAX_Z_ERROR_INCHES ||
-                x < 0.0 ||
-                x > FIELD_LENGTH_INCHES ||
-                y < 0.0 ||
-                y > FIELD_WIDTH_INCHES) {
+                x < FIELD_X_MIN ||
+                x > FIELD_X_MAX ||
+                y < FIELD_Y_MIN ||
+                y > FIELD_Y_MAX) {
             return false;
         }
 

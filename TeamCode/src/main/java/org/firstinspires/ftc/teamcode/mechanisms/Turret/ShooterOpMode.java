@@ -23,25 +23,23 @@ public class ShooterOpMode extends CommandOpMode {
         telemetry.update();
     }
 
-    @Override
-    public void run() {
-        super.run();
-        }
-
     public double getCurrentAngleRadians() {
         return shooterMotor.getCurrentPosition() / TICKS_PER_RADIAN;
     }
+
     public void shoot(double distance) {
         double rpm = distance;
         setVelocityRPM(rpm);
     }
+
     public void shootAtRPM(double rpm) {
         setVelocityRPM(rpm);
     }
+
     public void setVelocityRPM(double rpm) {
         double cpr = shooterMotor.getCPR();
 
-        shooterMotor.setVelocity((Math.abs(rpm) * cpr / 60.0) * 11/10);
+        shooterMotor.setVelocity((Math.abs(rpm) * cpr / 60.0) * 11 / 10);
     }
 
     public double getRPM() {
@@ -65,8 +63,25 @@ public class ShooterOpMode extends CommandOpMode {
         return targetVelocityTPS / cpr * 60.0;
 
     }
+
     public void stopShooter() {
         targetVelocityTPS = 0;
         shooterMotor.stopMotor();
     }
-}
+
+    @Override
+    public void run() {
+        super.run();
+        while (opModeIsActive()) {
+            if (gamepad1.dpad_down) {
+                shoot(20);
+            } else if (gamepad1.dpad_up) {
+                shoot(-20);
+            } else {
+                shooterMotor.resetEncoder();
+            }
+                    super.run();
+
+            }
+        }
+    }

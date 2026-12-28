@@ -118,6 +118,6 @@ public class Turret extends SubsystemBase {
             targetVelocityTPS = 0;
             shooterMotor.stopMotor();
         });
-        
+
     }
 }

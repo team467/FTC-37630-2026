@@ -1,14 +1,12 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.seattlesolvers.solverslib.controller.PIDFController;
+import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 
 @TeleOp(name = "Shooter OpMode")
-public class ShooterOpMode extends LinearOpMode {
-    PIDFController positionPIDF = new PIDFController(0.8, 0, 0.05, 0.15);
-    private MotorEx shooterMotor;
+public class ShooterOpMode extends CommandOpMode {
+    public MotorEx shooterMotor;
     private static final double TICKS_PER_REV = 360;
     private static final double TURRET_GEAR_RATIO = 4.1;
     private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
@@ -18,33 +16,17 @@ public class ShooterOpMode extends LinearOpMode {
 
 
     @Override
-    public void runOpMode() throws InterruptedException {
-
-        shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
-        shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
-
+    public void initialize() {
         shooterMotor.setRunMode(MotorEx.RunMode.VelocityControl);
-        shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
         shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
         telemetry.addData("Current", "Shooter Ready");
         telemetry.update();
     }
 
     @Override
-    public void waitForStart() {
-        super.waitForStart();
-
-        while (opModeIsActive()) {
-            if (gamepad1.dpad_down) {
-                shoot(20);
-            } else if (gamepad1.dpad_up) {
-                shoot(-20);
-            } else {
-                shooterMotor.resetEncoder();
-            }
+    public void run() {
+        super.run();
         }
-    }
-
 
     public double getCurrentAngleRadians() {
         return shooterMotor.getCurrentPosition() / TICKS_PER_RADIAN;

@@ -8,14 +8,10 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 public class Turret extends SubsystemBase {
     private MotorEx turretMotor;
     PIDFController positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
-    private double targetVelocityTPS = 0;
-    private static final double VELOCITY_TOLERANCE = 75;
-
     private static final double TICKS_PER_REV = 360;
     private static final double TURRET_GEAR_RATIO = 4.1;
     private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
     public static double kP = 0.8;
-    public static double kF = 0.8;
     public static double kD = 0.05;
     public static double kI = 0;
     public static double kF_Chassis = 0.15;
@@ -23,15 +19,9 @@ public class Turret extends SubsystemBase {
     private double lastError = 0.0;
     private double targetAngleRad = 0.0;
     private double virtualDistanceInches = 0.0;
-
-
-
     public void init() {
         turretMotor = new MotorEx(hardwareMap, "turretMotor");
         turretMotor.resetEncoder();
-        //turretMotor.setRunMode(MotorEx.RunMode.PositionControl);
-        //turretMotor.setPositionCoefficient(0.05);
-        //turretMotor.setPositionTolerance(5);
         turretMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
 
     }

@@ -7,9 +7,6 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
-import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-
 public class Turret extends SubsystemBase{
 
     private MotorEx turretMotor;
@@ -18,10 +15,8 @@ public class Turret extends SubsystemBase{
     private double targetVelocityTPS = 0;
     private static final double VELOCITY_TOLERANCE = 75;
 
-    // Turret position relative to the camera in the robot frame (inches).
-    // X = forward, Y = left. Both zero means turret and camera share a position.
-    private static final double TURRET_OFFSET_X = 0.0;
-    private static final double TURRET_OFFSET_Y = 0.0;
+    private static final double CAMERA_OFFSET_X = 0.0;
+    private static final double CAMERA_OFFSET_Y = 0.0;
 
     private static final double TICKS_PER_REV = 312;
     private static final double TURRET_GEAR_RATIO = 4.1;
@@ -73,29 +68,32 @@ public class Turret extends SubsystemBase{
         return error <= Math.toRadians(toleranceDegrees);
     }
 
-    public double autoAim(Vision vision) {
-        AprilTagDetection detection = vision.getBestDetection();
-
-        if (detection == null || detection.ftcPose == null) {
+    public double autoAim(double robotX, double robotY, double robotHeading,
+                          double hiveX, double hiveY) {
+        if (!Double.isFinite(robotX) ||
+                !Double.isFinite(robotY) ||
+                !Double.isFinite(robotHeading) ||
+                !Double.isFinite(hiveX) ||
+                !Double.isFinite(hiveY)) {
             return Double.NaN;
         }
 
-        double range = detection.ftcPose.range;
-        double bearing = Math.toRadians(
-                detection.ftcPose.bearing
-        );
+        double cos = Math.cos(robotHeading);
+        double sin = Math.sin(robotHeading);
 
-        if (!Double.isFinite(range) || range <= 0) {
+        double cameraX = robotX +
+                CAMERA_OFFSET_X * cos - CAMERA_OFFSET_Y * sin;
+        double cameraY = robotY +
+                CAMERA_OFFSET_X * sin + CAMERA_OFFSET_Y * cos;
+
+        double dx = hiveX - cameraX;
+        double dy = hiveY - cameraY;
+
+        if (dx == 0.0 && dy == 0.0) {
             return Double.NaN;
         }
 
-        double tagX = range * Math.cos(bearing);
-        double tagY = range * Math.sin(bearing);
-
-        return Math.atan2(
-                tagY - TURRET_OFFSET_Y,
-                tagX - TURRET_OFFSET_X
-        );
+        return Math.atan2(dy, dx);
     }
 
     public double getCurrentAngleRadians() {

@@ -7,50 +7,69 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 public final class Vision implements AutoCloseable {
 
+    @FunctionalInterface
+    public interface RobotPoseSetter {
+        void setPose(double x, double y, double headingRadians);
+    }
+
     private static final String CAMERA_NAME = "webcam";
 
-    private static final long DETECTION_TIMEOUT_NANOS = 250_000_000L;
+    private static final long DETECTION_TIMEOUT_NANOS = 8_000_000L;
+
+    private static final double POSE_SET_MAX_RANGE_INCHES =
+            DistanceUnit.INCH.fromMeters(2.0);
+
+    private static final double CAMERA_X = 0.0;
+    private static final double CAMERA_Y = 0.0;
+    private static final double CAMERA_Z = 0.0;
+
+    private static final double CAMERA_YAW = 0.0;
+    private static final double CAMERA_PITCH = -90.0;
+    private static final double CAMERA_ROLL = 0.0;
 
     private final AprilTagProcessor processor;
     private final VisionPortal portal;
-
-    private static final int[] RED_LIST = {
-            30, 31, 32, 33,  // Far-side red cell
-            34, 35, 36, 37   // Audience-side red cell
-    };
-
-    private static final int[] BLUE_LIST = {
-            42, 43, 44, 45,  // Far-side blue cell
-            38, 39, 40, 41   // Audience-side blue cell
-    };
-
-    private static final Set<Integer> ALLOWED_TAG_IDS = new HashSet<>();
-
-    static {
-        for (int id : RED_LIST) ALLOWED_TAG_IDS.add(id);
-        for (int id : BLUE_LIST) ALLOWED_TAG_IDS.add(id);
-    }
+    private final RobotPoseSetter poseSetter;
 
     private AprilTagDetection lastDetection;
     private long lastDetectionNanos;
 
-    public Vision(HardwareMap hardwareMap) {
+    public Vision(HardwareMap hardwareMap, RobotPoseSetter poseSetter) {
+        this.poseSetter = poseSetter;
+
+        Position cameraPosition = new Position(
+                DistanceUnit.INCH,
+                CAMERA_X,
+                CAMERA_Y,
+                CAMERA_Z,
+                0
+        );
+
+        YawPitchRollAngles cameraOrientation =
+                new YawPitchRollAngles(
+                        AngleUnit.DEGREES,
+                        CAMERA_YAW,
+                        CAMERA_PITCH,
+                        CAMERA_ROLL,
+                        0
+                );
+
         processor = new AprilTagProcessor.Builder()
                 .setOutputUnits(
                         DistanceUnit.INCH,
                         AngleUnit.DEGREES
                 )
+                .setCameraPose(cameraPosition, cameraOrientation)
                 .build();
 
         portal = new VisionPortal.Builder()
@@ -66,38 +85,88 @@ public final class Vision implements AutoCloseable {
                 .build();
     }
 
-    public AprilTagDetection getBestDetection() {
+    public void update() {
         List<AprilTagDetection> detections =
-                processor.getDetections();
+                processor.getFreshDetections();
 
-        long now = System.nanoTime();
+        if (detections == null) {
+            return;
+        }
+
         AprilTagDetection best = null;
+        AprilTagDetection bestPoseDetection = null;
 
         for (AprilTagDetection detection : detections) {
-            if (detection.ftcPose == null ||
-                    !(detection instanceof AprilTagSingleDetection) ||
-                    !ALLOWED_TAG_IDS.contains(((AprilTagSingleDetection) detection).id)) {
+            if (detection.ftcPose == null) {
+                continue;
+            }
+
+            double range = detection.ftcPose.range;
+
+            if (!Double.isFinite(range) || range <= 0) {
                 continue;
             }
 
             if (best == null ||
-                    detection.ftcPose.range < best.ftcPose.range) {
+                    range < best.ftcPose.range) {
                 best = detection;
+            }
+
+            if (detection.robotPose == null ||
+                    range > POSE_SET_MAX_RANGE_INCHES) {
+                continue;
+            }
+
+            if (bestPoseDetection == null ||
+                    range < bestPoseDetection.ftcPose.range) {
+                bestPoseDetection = detection;
             }
         }
 
         if (best != null) {
             lastDetection = best;
-            lastDetectionNanos = now;
-            return best;
+            lastDetectionNanos = System.nanoTime();
         }
 
+        if (bestPoseDetection != null) {
+            maybeSetRobotPose(bestPoseDetection);
+        }
+    }
+
+    public AprilTagDetection getBestDetection() {
         if (lastDetection != null &&
-                now - lastDetectionNanos <= DETECTION_TIMEOUT_NANOS) {
+                System.nanoTime() - lastDetectionNanos
+                        <= DETECTION_TIMEOUT_NANOS) {
             return lastDetection;
         }
 
         return null;
+    }
+
+    private void maybeSetRobotPose(AprilTagDetection detection) {
+        if (poseSetter == null ||
+                detection.robotPose == null) {
+            return;
+        }
+
+        Position position = detection.robotPose
+                .getPosition()
+                .toUnit(DistanceUnit.INCH);
+
+        double x = position.x;
+        double y = position.y;
+
+        double heading = detection.robotPose
+                .getOrientation()
+                .getYaw(AngleUnit.RADIANS);
+
+        if (!Double.isFinite(x) ||
+                !Double.isFinite(y) ||
+                !Double.isFinite(heading)) {
+            return;
+        }
+
+        poseSetter.setPose(x, y, heading);
     }
 
     public double getHiveDistance() {
@@ -119,7 +188,7 @@ public final class Vision implements AutoCloseable {
 
         return detection.ftcPose.bearing;
     }
-    
+
     @Override
     public void close() {
         portal.close();

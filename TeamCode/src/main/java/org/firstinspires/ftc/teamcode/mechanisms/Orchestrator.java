@@ -11,9 +11,8 @@ import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
-@TeleOp (name = "Orchestrator")
+@TeleOp(name = "Orchestrator")
 public class Orchestrator extends OpMode {
 
     private final Drive drive = new Drive();
@@ -39,7 +38,7 @@ public class Orchestrator extends OpMode {
         shooter = new Shooter(hardwareMap, telemetry);
 
         intake = new Intake(hardwareMap, telemetry);
-        vision = new Vision(hardwareMap);
+        vision = new Vision(hardwareMap, drive::setPose);
 
         telemetry.addLine("SuperOpMode initialized");
         telemetry.update();
@@ -48,13 +47,7 @@ public class Orchestrator extends OpMode {
     @Override
     public void loop() {
 
-        // Vision
-        AprilTagDetection target = vision.getBestDetection();
-
-        if (target != null) {
-            // TODO: uncomment the below and make it build
-            // drive.setPose(target.robotPose);
-        }
+        vision.update();
 
         // Field-centric driving
         drive.driveFieldRelative(
@@ -127,6 +120,8 @@ public class Orchestrator extends OpMode {
         telemetry.addData("Shooter At Target", shooter.isAtTargetVelocity());
 
         telemetry.addData("Pose", drive.getPose());
+        telemetry.addData("AprilTag Distance", vision.getHiveDistance());
+        telemetry.addData("AprilTag Angle", vision.getHiveAngle());
 
         telemetry.update();
     }

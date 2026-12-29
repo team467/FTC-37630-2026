@@ -11,6 +11,7 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import com.seattlesolvers.solverslib.geometry.Pose2d;
+import com.pedropathing.math.Pose;
 import java.util.function.Supplier;
 
 public class Turret extends SubsystemBase {
@@ -67,12 +68,21 @@ public class Turret extends SubsystemBase {
         shoot(Math.sqrt(Math.pow(robotX - hiveX.get(), 2) + Math.pow(robotY - hiveY.get(), 2)));
     });}
 
+    public Command shoot(Supplier<Pose> robotPose, double hiveX, Supplier<Double> hiveY) {
+        return run(() -> {
+            Pose robot = robotPose.get();
+            double y = hiveY.get();
+            moveToAngle(autoAim(robot.x(), robot.y(), robot.heading(), hiveX, y));
+            shoot(Math.hypot(hiveX - robot.x(), y - robot.y()));
+        });
+    }
+
     private void shoot(double distance) { double rpm = distance; setVelocityRPM(rpm); }
 
     public void moveToAngle(double angle) {
         targetAngleRad = angle;
-        double currentAngle = getCurrentAngleRadians();
-        double power = positionPIDF.calculate(currentAngle, angle);
+        double error = angleWrap(angle - getCurrentAngleRadians());
+        double power = positionPIDF.calculate(-error, 0);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
     }
 
@@ -144,7 +154,8 @@ public class Turret extends SubsystemBase {
 
     public void shootAtRPM(double rpm) { setVelocityRPM(rpm); }
     public void setVelocityRPM(double rpm) {
-        shooterMotor.setVelocity((Math.abs(rpm) * shooterMotor.getCPR() / 60.0) * 11/10);
+        targetVelocityTPS = (Math.abs(rpm) * shooterMotor.getCPR() / 60.0) * 11/10;
+        shooterMotor.setVelocity(targetVelocityTPS);
     }
 
     public double getRPM() {

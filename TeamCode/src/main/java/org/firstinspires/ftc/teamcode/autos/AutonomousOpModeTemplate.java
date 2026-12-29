@@ -85,9 +85,7 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
                 intake.startServos(),
                 updateTarget(),
                 turret.shoot(
-                    drive.getPose().getX(),
-                    drive.getPose().getY(),
-                    drive.getHeadingRadians(),
+                    drive.getPose().getX(), drive.getPose().getY(),
                     targetXSupplier, targetYSupplier
                 ),
                 new RunCommand(telemetry::update)

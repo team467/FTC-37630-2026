@@ -1,0 +1,59 @@
+package org.firstinspires.ftc.teamcode.autos;
+
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_FLOWER_MS;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_GARDEN_MS;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.SHOOT_MS;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.TIP_MS;
+
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
+import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
+import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.Command;
+
+import java.util.function.Function;
+import com.pedropathing.follower.Follower;
+import java.util.List;
+import java.util.function.Supplier;
+import com.pedropathing.paths.Path;
+
+public class EvinV3OpMode_routePiece {
+    private static Command routePiece(
+        AutonomousOpModeTemplate opMode, Follower follower, byte cell,
+        long intakeMS, List<Supplier<Path>> paths
+    ) {
+        return new SequentialCommandGroup(
+            opMode.aim(cell),
+            new ParallelCommandGroup(
+                new SequentialCommandGroup(
+                    new FollowPathCommand(follower, paths.get(0).get()),
+                    new WaitCommand(intakeMS),
+                    new FollowPathCommand(follower, paths.get(1).get())
+                ),
+                new SequentialCommandGroup(
+                    new WaitUntilCommand(opMode.canShoot),
+                    new WaitCommand(8 * SHOOT_MS + TIP_MS)
+                )
+            )
+        );
+    }
+
+    static Function<Follower, SequentialCommandGroup> opModeRoute(
+        AutonomousOpModeTemplate opMode, List<Supplier<Path>> paths
+    ) {
+        return follower -> new SequentialCommandGroup(
+            opMode.aim((byte) 1),
+            new ParallelCommandGroup(
+                new FollowPathCommand(follower, paths.get(0).get()),
+                new WaitCommand(3 * SHOOT_MS + TIP_MS)
+            ),
+            routePiece(opMode, follower, (byte) 2, INTAKE_FLOWER_MS, paths.subList(1, 3)),
+            routePiece(opMode, follower, (byte) 1, INTAKE_FLOWER_MS, paths.subList(3, 5)),
+            routePiece(opMode, follower, (byte) 2, INTAKE_GARDEN_MS, paths.subList(5, 7)),
+            routePiece(opMode, follower, (byte) 1, INTAKE_GARDEN_MS, paths.subList(7, 9)),
+            opMode.aim((byte) 2),
+            new FollowPathCommand(follower, paths.get(9).get())
+        );
+    }
+}

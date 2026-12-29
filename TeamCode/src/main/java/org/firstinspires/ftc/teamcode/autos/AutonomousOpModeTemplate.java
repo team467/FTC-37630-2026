@@ -93,14 +93,14 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
             new ParallelDeadlineGroup(
                 new WaitCommand(30000),
                 route.apply(follower),
-                new InstantCommand(this::updatePos),
+                new RunCommand(this::updatePos),
                 new ConditionalCommand(
                     indexer.forward(), indexer.stop(),
                     () -> shooter.isAtTargetVelocity() && canShoot.getAsBoolean()
                 ),
                 intake.startMotor(),
                 intake.startServos(),
-                new InstantCommand(this::updateTarget),
+                new RunCommand(this::updateTarget),
                 turret.shoot(
                     xSupplier, ySupplier,
                     targetXSupplier, targetYSupplier

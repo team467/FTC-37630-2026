@@ -6,7 +6,6 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.api.Paths;
 import com.pedropathing.paths.interpolator.Interpolator;
 
-import com.pedropathing.follower.Follower;
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_FLOWER_MS;
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_GARDEN_MS;
 
@@ -16,14 +15,13 @@ import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 @Autonomous(name = "Evin-Red", group = "AutoOp")
 public class EvinV3_Red extends AutonomousOpModeTemplate {
     PoseFactory poseFactory = PoseFactory.degrees();
 
-    Pose super.startPose = poseFactory.of(84.1, 8.8, 90);
+    { startPose = poseFactory.of(84.1, 8.8, 90); }
     Pose collectPrep = poseFactory.of(57.8, 8.8, 90);
     Pose collectPrepControl1 = poseFactory.of(84.1, 12.8, 0);
     Pose redFarFlower = poseFactory.of(46.8, 128.9, 90);
@@ -98,25 +96,25 @@ public class EvinV3_Red extends AutonomousOpModeTemplate {
         return Paths.curve(collectPrep_5, parkControl1, parkControl2, park).heading(Interpolator.piecewise().until(0.57, Interpolator.constant(parkSegment1Heading)).until(1, Interpolator.linear(parkSegment2Start, parkSegment2End)));
     }
 
-    Supplier<Byte> targetCellSupplier = () -> (targetCell);
-    Function<Follower, SequentialCommandGroup> AutonomousOpModeTemplate.this.route =
-        follower -> new SequentialCommandGroup(
-            new ParallelCommandGroup(
-                new WaitCommand(3 * AutosConstants.SHOOT_MS + AutosConstants.TIP_MS),
-                new FollowPathCommand(follower, collectPrep())
-            ),
-            new FollowPathCommand(follower, redFarFlower()),
-            new WaitCommand(INTAKE_FLOWER_MS),
-            new FollowPathCommand(follower, collectPrep_2()),
-            new FollowPathCommand(follower, closeBlueFlower()),
-            new WaitCommand(INTAKE_FLOWER_MS),
-            new FollowPathCommand(follower, collectPrep_3()),
-            new FollowPathCommand(follower, blueGarden()),
-            new WaitCommand(INTAKE_GARDEN_MS),
-            new FollowPathCommand(follower, collectPrep_4()),
-            new FollowPathCommand(follower, redGarden()),
-            new WaitCommand(INTAKE_GARDEN_MS),
-            new FollowPathCommand(follower, collectPrep_5()),
-            new FollowPathCommand(follower, park())
-        );
+    {
+        byte targetCell = 1;
+        targetCellSupplier = () -> (targetCell);
+        route =
+            follower -> new SequentialCommandGroup(
+                new FollowPathCommand(follower, collectPrep()),
+                new FollowPathCommand(follower, redFarFlower()),
+                new WaitCommand(INTAKE_FLOWER_MS),
+                new FollowPathCommand(follower, collectPrep_2()),
+                new FollowPathCommand(follower, closeBlueFlower()),
+                new WaitCommand(INTAKE_FLOWER_MS),
+                new FollowPathCommand(follower, collectPrep_3()),
+                new FollowPathCommand(follower, blueGarden()),
+                new WaitCommand(INTAKE_GARDEN_MS),
+                new FollowPathCommand(follower, collectPrep_4()),
+                new FollowPathCommand(follower, redGarden()),
+                new WaitCommand(INTAKE_GARDEN_MS),
+                new FollowPathCommand(follower, collectPrep_5()),
+                new FollowPathCommand(follower, park())
+            );
+    }
 }

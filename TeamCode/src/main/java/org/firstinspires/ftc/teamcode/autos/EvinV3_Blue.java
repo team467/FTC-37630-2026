@@ -6,26 +6,13 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.api.Paths;
 import com.pedropathing.paths.interpolator.Interpolator;
 
-import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_FLOWER_MS;
-import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_GARDEN_MS;
-import static org.firstinspires.ftc.teamcode.autos.AutosConstants.SHOOT_MS;
-import static org.firstinspires.ftc.teamcode.autos.AutosConstants.TIP_MS;
-
-import com.seattlesolvers.solverslib.command.WaitCommand;
-import com.seattlesolvers.solverslib.command.WaitUntilCommand;
-import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
-import com.seattlesolvers.solverslib.command.Command;
-import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
-import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.pedropathing.follower.Follower;
-import java.util.function.Supplier;
+import static org.firstinspires.ftc.teamcode.autos.EvinV3OpMode_routePiece.opModeRoute;
 import java.util.List;
 
 @Autonomous(name = "Evin-Blue", group = "AutoOp")
 public class EvinV3_Blue extends AutonomousOpModeTemplate {
-    PoseFactory poseFactory = PoseFactory.degrees();
+    private final PoseFactory poseFactory = PoseFactory.degrees();
 
     { startPose = poseFactory.of(57.4, 132.7, -90); }
     private final Pose collectPrep = poseFactory.of(83.7, 132.7, -90);
@@ -102,51 +89,18 @@ public class EvinV3_Blue extends AutonomousOpModeTemplate {
         return Paths.curve(collectPrep_5, parkControl1, parkControl2, park).heading(Interpolator.piecewise().until(0.529, Interpolator.constant(parkSegment1Heading)).until(1, Interpolator.linear(parkSegment2Start, parkSegment2End)));
     }
 
-    private Command routePiece(
-        Follower follower, byte cell, long intakeMS, List<Supplier<Path>> paths
-    ) {
-        return new SequentialCommandGroup(
-            aim(cell),
-            new ParallelCommandGroup(
-                new SequentialCommandGroup(
-                    new FollowPathCommand(follower, paths.get(0).get()),
-                    new WaitCommand(intakeMS),
-                    new FollowPathCommand(follower, paths.get(1).get())
-                ),
-                new SequentialCommandGroup(
-                    new WaitUntilCommand(super.canShoot),
-                    new WaitCommand(8 * SHOOT_MS + TIP_MS)
-                )
-            )
-        );
-    }
-
     {
-        route =
-            follower -> new SequentialCommandGroup(
-                aim((byte) 1),
-                new ParallelCommandGroup(
-                    new FollowPathCommand(follower, collectPrep()),
-                    new WaitCommand(3 * SHOOT_MS + TIP_MS)
-                ),
-                routePiece(
-                    follower, (byte) 2, INTAKE_FLOWER_MS,
-                    List.of(this::closeBlueFlower, this::collectPrep_2)
-                ),
-                routePiece(
-                    follower, (byte) 1, INTAKE_FLOWER_MS,
-                    List.of(this::redFarFlower, this::collectPrep_3)
-                ),
-                routePiece(
-                        follower, (byte) 2, INTAKE_GARDEN_MS,
-                        List.of(this::redGarden, this::collectPrep_4)
-                ),
-                routePiece(
-                        follower, (byte) 1, INTAKE_GARDEN_MS,
-                        List.of(this::blueGarden, this::collectPrep_5)
-                ),
-                aim((byte) 2),
-                new FollowPathCommand(follower, park())
-            );
+        route = opModeRoute(this, List.of(
+            this::collectPrep,
+            this::closeBlueFlower,
+            this::collectPrep_2,
+            this::redFarFlower,
+            this::collectPrep_3,
+            this::redGarden,
+            this::collectPrep_4,
+            this::blueGarden,
+            this::collectPrep_5,
+            this::park
+        ));
     }
 }

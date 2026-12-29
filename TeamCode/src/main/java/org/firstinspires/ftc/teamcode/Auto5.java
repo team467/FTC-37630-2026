@@ -1,5 +1,12 @@
 package org.firstinspires.ftc.teamcode;
 
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.AIM_TOLERANCE_DEGREES;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.FINISH_SCOOP_MS;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.FINISH_SHOTS_MS;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.FINISH_TIP_MS;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_FLOWER_MS;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_GARDEN_MS;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.MAX_TURRET_DEGREES;
 import static org.firstinspires.ftc.teamcode.mechanisms.shooter.ShooterConstants.TARGET_RPM;
 
 import com.pedropathing.api.Paths;
@@ -9,57 +16,86 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup;
+import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
+import org.firstinspires.ftc.teamcode.mechanisms.Turret.Turret;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
-import org.firstinspires.ftc.teamcode.pedro_pathing.Pedro_Constants;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "Auto5 - Red 4 Tip")
 public class Auto5 extends CommandOpMode {
+    // Red hive cells, same spots as AutonomousOpModeTemplate
+    private static final byte AUDIENCE_CELL = 1;
+    private static final byte SCORING_CELL = 2;
+    private static final double CELL_X = 57.5;
+    private static final double AUDIENCE_CELL_Y = 51.3;
+    private static final double SCORING_CELL_Y = 90.2;
+    private static final double MIDDLE_Y = 70.75;
 
     private Follower follower;
     private Intake intake;
     private Indexer indexer;
     private Shooter shooter;
+    private Turret turret;
 
-    // Runs when you press INIT
+    // Runs when you press INIT. Nothing moves until START.
     @Override
     public void initialize() {
-        follower = Pedro_Constants.create(hardwareMap);
+        follower = Constants.create(hardwareMap);
+        follower.setPose(start);
+
         intake = new Intake(hardwareMap, telemetry);
         indexer = new Indexer(hardwareMap, telemetry);
         shooter = new Shooter(hardwareMap, telemetry);
-    }
+        turret = new Turret();
+        turret.init(hardwareMap);
 
-    // Runs once when you press START
-    @Override
-    public void preRun() {
-        follower.setPose(start);
+        // The turret aims at the closest red cell the whole time
+        turret.setDefaultCommand(turret.run(this::aimTurret));
 
-        // Drive the route while intaking and shooting the whole time
+        // Only feed when the shot is ready
+        new Trigger(this::canShoot)
+                .whenActive(indexer.forward())
+                .whenInactive(indexer.stop());
+
+        // Drive the route while intaking and shooting
         Command scoreFourTips = new ParallelDeadlineGroup(
                 driveRoute(),
                 startIntake(),
-                indexer.forward(),
                 shooter.shootAtRPM(TARGET_RPM)
         );
 
-        // Turn everything off while driving to park
-        Command parkAndStop = new ParallelDeadlineGroup(
-                new FollowPathCommand(follower, path910Park()),
-                stopIntake(),
-                indexer.stop(),
-                shooter.stop()
+        // Stop shooting, but keep the intake on until we park so we have pollen for TeleOp.
+        // The stop commands never finish, so everything stays off until the auto ends.
+        Command parkAndStop = new ParallelCommandGroup(
+                shooter.stop(),
+                new SequentialCommandGroup(
+                        new FollowPathCommand(follower, path910Park()),
+                        stopIntake()
+                )
         );
 
-        schedule(new SequentialCommandGroup(scoreFourTips, parkAndStop));
+        schedule(
+                new SequentialCommandGroup(scoreFourTips, parkAndStop),
+                new RunCommand(this::showTelemetry)
+        );
+    }
+
+    // Keeps setting the start pose until START, in case the Pinpoint is still calibrating
+    @Override
+    public void initialize_loop() {
+        follower.setPose(start);
     }
 
     // Runs over and over until the auto ends
@@ -67,38 +103,64 @@ public class Auto5 extends CommandOpMode {
     public void run() {
         follower.update();
         super.run();
+    }
 
+    private void showTelemetry() {
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("Turret Angle Needed", Math.toDegrees(getTurretAngle()));
+        telemetry.addData("Can Shoot", canShoot());
         telemetry.update();
     }
 
-    // The wait times are in milliseconds and match the .pp file
+    // The angle from the front of the robot to the closest red cell
+    private double getTurretAngle() {
+        Pose robot = follower.pose();
+        double cellY = robot.y() < MIDDLE_Y ? AUDIENCE_CELL_Y : SCORING_CELL_Y;
+        return turret.autoAim(robot.x(), robot.y(), robot.heading(), CELL_X, cellY);
+    }
+
+    private void aimTurret() {
+        double limit = Math.toRadians(MAX_TURRET_DEGREES);
+        turret.moveToAngle(Range.clip(getTurretAngle(), -limit, limit));
+    }
+
+    private boolean canShoot() {
+        Pose robot = follower.pose();
+        byte cell = robot.y() < MIDDLE_Y ? AUDIENCE_CELL : SCORING_CELL;
+
+        return shooter.isAtTargetVelocity()
+                && turret.canSee(cell, robot.x(), robot.y(), robot.heading())
+                && Math.abs(Math.toDegrees(getTurretAngle())) <= MAX_TURRET_DEGREES
+                && turret.isAtTarget(AIM_TOLERANCE_DEGREES);
+    }
+
+    // The wait times are in AutosConstants
     private Command driveRoute() {
         return new SequentialCommandGroup(
                 new FollowPathCommand(follower, path11Tip1intogarden()),
-                new WaitCommand(300),  // Finish garden intake
+                new WaitCommand(INTAKE_GARDEN_MS),
 
                 new FollowPathCommand(follower, path22Shootintoflower()),
-                new WaitCommand(1800), // Empty flower, tip 2
+                new WaitCommand(INTAKE_FLOWER_MS),
 
                 new FollowPathCommand(follower, path33Backoffflower()),
 
                 new FollowPathCommand(follower, path44Sweepnorthspill()),
-                new WaitCommand(100),  // Finish shots
+                new WaitCommand(FINISH_SHOTS_MS),
 
                 new FollowPathCommand(follower, path56Backuptip3()),
-                new WaitCommand(700),  // Tip 3
+                new WaitCommand(FINISH_TIP_MS),
 
                 new FollowPathCommand(follower, path67Sweepsouthspill()),
-                new WaitCommand(100),  // Finish shots
+                new WaitCommand(FINISH_SHOTS_MS),
 
                 new FollowPathCommand(follower, path78Shootandscoop()),
-                new WaitCommand(250),  // Finish intake
+                new WaitCommand(FINISH_SCOOP_MS),
 
                 new FollowPathCommand(follower, path89Backuptip4()),
-                new WaitCommand(700)   // Tip 4
+                new WaitCommand(FINISH_TIP_MS)
         );
     }
 

@@ -36,7 +36,7 @@ public class Orchestrator extends CommandOpMode {
 
         Intake intake = new Intake(hardwareMap, telemetry);
         Indexer indexer = new Indexer(hardwareMap, telemetry);
-        vision = new Vision(hardwareMap);
+        vision = new Vision(hardwareMap, drive::setPose);
 
         GamepadEx driver = new GamepadEx(gamepad1);
 
@@ -87,6 +87,9 @@ public class Orchestrator extends CommandOpMode {
     @Override
     public void run() {
         super.run();
+        if (vision != null) {
+            vision.update();
+        }
         telemetry.addData("Heading", drive.getHeadingDegrees());
         telemetry.update();
     }

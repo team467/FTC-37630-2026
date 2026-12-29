@@ -34,7 +34,7 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
     private double targetX;
     private double targetY;
 
-    protected Command aim(byte cell) { return new InstantCommand(() -> { targetCell = cell; }); }
+    protected Command aim(byte cell) { return new InstantCommand(() -> targetCell = cell); }
 
     private Command dynamicIndex() { return new RunCommand(() -> {
         if (shooter.isAtTargetVelocity() && turret.canSee(targetCellSupplier.get(), drive)) {

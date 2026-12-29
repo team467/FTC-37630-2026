@@ -40,19 +40,31 @@ public class EvinV3OpMode_routePiece {
     }
 
     static Function<Follower, SequentialCommandGroup> opModeRoute(
-        AutonomousOpModeTemplate opMode, List<Supplier<Path>> paths
+        byte alliance, AutonomousOpModeTemplate opMode, List<Supplier<Path>> paths
     ) {
         return follower -> new SequentialCommandGroup(
-            opMode.aim((byte) 1),
+            opMode.aim((byte) (1 + 2 * alliance)),
             new ParallelCommandGroup(
                 new FollowPathCommand(follower, paths.get(0).get()),
                 new WaitCommand(3 * SHOOT_MS + TIP_MS)
             ),
-            routePiece(opMode, follower, (byte) 2, INTAKE_FLOWER_MS, paths.subList(1, 3)),
-            routePiece(opMode, follower, (byte) 1, INTAKE_FLOWER_MS, paths.subList(3, 5)),
-            routePiece(opMode, follower, (byte) 2, INTAKE_GARDEN_MS, paths.subList(5, 7)),
-            routePiece(opMode, follower, (byte) 1, INTAKE_GARDEN_MS, paths.subList(7, 9)),
-            opMode.aim((byte) 2),
+            routePiece(
+                opMode, follower, (byte) (2 + 2 * alliance),
+                INTAKE_FLOWER_MS, paths.subList(1, 3)
+            ),
+            routePiece(
+                opMode, follower, (byte) (1 + 2 * alliance),
+                INTAKE_FLOWER_MS, paths.subList(3, 5)
+            ),
+            routePiece(
+                opMode, follower, (byte) (2 + 2 * alliance),
+                INTAKE_GARDEN_MS, paths.subList(5, 7)
+            ),
+            routePiece(
+                opMode, follower, (byte) (1 + 2 * alliance),
+                INTAKE_GARDEN_MS, paths.subList(7, 9)
+            ),
+            opMode.aim((byte) (2 + 2 * alliance)),
             new FollowPathCommand(follower, paths.get(9).get())
         );
     }

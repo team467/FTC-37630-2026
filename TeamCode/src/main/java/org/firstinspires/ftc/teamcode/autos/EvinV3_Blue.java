@@ -90,7 +90,7 @@ public class EvinV3_Blue extends AutonomousOpModeTemplate {
     }
 
     {
-        route = opModeRoute(this, List.of(
+        route = opModeRoute((byte) 1, this, List.of(
             this::collectPrep,
             this::closeBlueFlower,
             this::collectPrep_2,

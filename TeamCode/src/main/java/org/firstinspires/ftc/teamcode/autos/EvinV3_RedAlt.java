@@ -92,7 +92,7 @@ public class EvinV3_RedAlt extends AutonomousOpModeTemplate {
     }
 
     {
-        route = opModeRoute(this, List.of(
+        route = opModeRoute((byte) 0, this, List.of(
             this::collectPrep,
             this::redFarFlower,
             this::collectPrep_2,

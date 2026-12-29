@@ -8,8 +8,8 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
-import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
-import com.seattlesolvers.solverslib.geometry.Pose2d;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import java.util.function.Supplier;
 
 public class Turret extends SubsystemBase {
@@ -56,12 +56,15 @@ public class Turret extends SubsystemBase {
     });}
 
     public Command shoot(
-        double robotX, double robotY,
+        Supplier<Double> robotX, Supplier<Double> robotY,
         Supplier<Double> hiveX, Supplier<Double> hiveY
     ) { return run(() -> {
-        moveToAngle(Math.atan2(hiveY.get() - robotY, hiveX.get() - robotX));
+        moveToAngle(Math.atan2(hiveY.get() - robotY.get(), hiveX.get() - robotX.get()));
 
-        shoot(Math.sqrt(Math.pow(robotX - hiveX.get(), 2) + Math.pow(robotY - hiveY.get(), 2)));
+        shoot(Math.sqrt(
+            Math.pow(robotX.get() - hiveX.get(), 2)
+            + Math.pow(robotY.get() - hiveY.get(), 2)
+        ));
     });}
 
     private void shoot(double distance) { double rpm = distance; setVelocityRPM(rpm); }
@@ -110,7 +113,7 @@ public class Turret extends SubsystemBase {
         return turretMotor.getCurrentPosition() / TICKS_PER_RADIAN;
     }
 
-    public boolean canSee(byte cell, Drive drive) {
+    public boolean canSee(byte cell, double x, double y, double heading) {
     /* Checks whether the robot could effectively shoot at a given cell (assuming that the given
     cell is upwards-facing):
         1: Audience-side Red Cell
@@ -118,10 +121,8 @@ public class Turret extends SubsystemBase {
         3: Audience-side Blue Cell
         4: Scoring-side Blue Cell
     */
-        Pose2d pose = drive.getPose();
-        double heading = drive.getHeadingRadians();
-        double x = pose.getX() + 3.137269 * Math.cos(heading);
-        double y = pose.getY() + 3.137269 * Math.sin(heading);
+        x += 3.137269 * Math.cos(heading);
+        y += 3.137269 * Math.sin(heading);
         if (cell == 2) { y = 141.5 - y; }
         if (cell == 3) { x = 141.5 - x; }
         if (cell == 4) { y = 141.5 - y; x = 141.5 - x; }

@@ -25,7 +25,6 @@ import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
 
 public class AutonomousOpModeTemplate extends CommandOpMode {
     private Follower follower;
-    private Drive drive;
     private Intake intake;
     private Indexer indexer;
     private Shooter shooter;
@@ -36,15 +35,25 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
     protected BooleanSupplier canShoot;
 
     private Supplier<Byte> targetCellSupplier;
+    private byte targetCell;
     private Supplier<Double> targetXSupplier;
     private Supplier<Double> targetYSupplier;
-    private byte targetCell;
     private double targetX;
     private double targetY;
+    private Supplier<Double> xSupplier;
+    private Supplier<Double> ySupplier;
+    private double x;
+    private double y;
+    private Supplier<Double> headingSupplier;
+    private double heading;
 
     protected Command aim(byte cell) { return new InstantCommand(() -> targetCell = cell); }
 
-    private Command updateTarget() { return new RunCommand(() -> {
+    private void updatePos() { Pose pose = follower.pose();
+        x = pose.x(); y = pose.y(); heading = pose.heading();
+    }
+
+    private void updateTarget() {
         targetX = 57.5;
         targetY = 51.3;
         if (targetCellSupplier.get() == 2) { targetY = 141.5 - targetY; }
@@ -53,7 +62,7 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
             targetY = 141.5 - targetY;
             targetX = 141.5 - targetX;
         }
-    }); }
+    }
 
     @Override
     public void initialize() {
@@ -61,31 +70,39 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
         follower.setPose(startPose);
         follower.update();
 
-        drive = new Drive();
         intake = new Intake(hardwareMap, telemetry);
         indexer = new Indexer(hardwareMap, telemetry);
         turret = new Turret();
         shooter = new Shooter(hardwareMap, telemetry);
 
-        canShoot = () -> turret.canSee(targetCellSupplier.get(), drive);
+        xSupplier = () -> (x);
+        ySupplier = () -> (y);
+        headingSupplier = () -> (heading);
+
+        targetCellSupplier = () -> (targetCell);
+        canShoot = () -> turret.canSee(
+            targetCellSupplier.get(),
+            xSupplier.get(), ySupplier.get(), headingSupplier.get()
+        );
+
         targetXSupplier = () -> (targetX);
         targetYSupplier = () -> (targetY);
-        targetCellSupplier = () -> (targetCell);
 
         schedule(new SequentialCommandGroup(
             new InstantCommand(turret::init, turret),
             new ParallelDeadlineGroup(
                 new WaitCommand(30000),
                 route.apply(follower),
+                new InstantCommand(this::updatePos),
                 new ConditionalCommand(
                     indexer.forward(), indexer.stop(),
                     () -> shooter.isAtTargetVelocity() && canShoot.getAsBoolean()
                 ),
                 intake.startMotor(),
                 intake.startServos(),
-                updateTarget(),
+                new InstantCommand(this::updateTarget),
                 turret.shoot(
-                    drive.getPose().getX(), drive.getPose().getY(),
+                    xSupplier, ySupplier,
                     targetXSupplier, targetYSupplier
                 ),
                 new RunCommand(telemetry::update)

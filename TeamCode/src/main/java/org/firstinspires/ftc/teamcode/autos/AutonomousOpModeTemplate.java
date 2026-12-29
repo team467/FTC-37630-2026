@@ -28,8 +28,8 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
 
     protected Pose startPose;
     protected Function<Follower, SequentialCommandGroup> route;
-    protected Supplier<Byte> targetCellSupplier;
 
+    private Supplier<Byte> targetCellSupplier;
     private byte targetCell;
     private double targetX;
     private double targetY;

@@ -10,12 +10,10 @@ import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_FLOWER_
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_GARDEN_MS;
 
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import java.util.function.Supplier;
 
 @Autonomous(name = "Evin-Red", group = "AutoOp")
 public class EvinV3_Red extends AutonomousOpModeTemplate {
@@ -97,8 +95,6 @@ public class EvinV3_Red extends AutonomousOpModeTemplate {
     }
 
     {
-        byte targetCell = 1;
-        targetCellSupplier = () -> (targetCell);
         route =
             follower -> new SequentialCommandGroup(
                 new FollowPathCommand(follower, collectPrep()),

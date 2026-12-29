@@ -12,4 +12,7 @@ public class AutosConstants {
     public static final long TIP_MS = 2000;
     /* How long it takes to go from command for last pollen to tipped pollen touching mat, in
     milliseconds. */
+    public static final long FINISH_SHOTS_MS = 100;
+    public static final long FINISH_SCOOP_MS = 250;
+    public static final double AIM_TOLERANCE_DEGREES = 5;
 }

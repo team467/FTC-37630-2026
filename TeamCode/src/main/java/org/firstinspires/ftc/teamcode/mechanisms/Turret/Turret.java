@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.mechanisms.Turret;
 
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
@@ -10,6 +11,7 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import com.seattlesolvers.solverslib.geometry.Pose2d;
+import com.pedropathing.math.Pose;
 import java.util.function.Supplier;
 
 public class Turret extends SubsystemBase {
@@ -33,7 +35,9 @@ public class Turret extends SubsystemBase {
 
     private double targetAngleRad = 0.0;
 
-    public void init() {
+    public void init() { init(hardwareMap); }
+
+    public void init(HardwareMap hardwareMap) {
         turretMotor = new MotorEx(hardwareMap, "turretMotor");
         turretMotor.resetEncoder();
 
@@ -64,12 +68,21 @@ public class Turret extends SubsystemBase {
         shoot(Math.sqrt(Math.pow(robotX - hiveX.get(), 2) + Math.pow(robotY - hiveY.get(), 2)));
     });}
 
+    public Command shoot(Supplier<Pose> robotPose, double hiveX, Supplier<Double> hiveY) {
+        return run(() -> {
+            Pose robot = robotPose.get();
+            double y = hiveY.get();
+            moveToAngle(autoAim(robot.x(), robot.y(), robot.heading(), hiveX, y));
+            shoot(Math.hypot(hiveX - robot.x(), y - robot.y()));
+        });
+    }
+
     private void shoot(double distance) { double rpm = distance; setVelocityRPM(rpm); }
 
     public void moveToAngle(double angle) {
         targetAngleRad = angle;
-        double currentAngle = getCurrentAngleRadians();
-        double power = positionPIDF.calculate(currentAngle, angle);
+        double error = angleWrap(angle - getCurrentAngleRadians());
+        double power = positionPIDF.calculate(-error, 0);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
     }
 
@@ -111,6 +124,11 @@ public class Turret extends SubsystemBase {
     }
 
     public boolean canSee(byte cell, Drive drive) {
+        Pose2d pose = drive.getPose();
+        return canSee(cell, pose.getX(), pose.getY(), drive.getHeadingRadians());
+    }
+
+    public boolean canSee(byte cell, double robotX, double robotY, double heading) {
     /* Checks whether the robot could effectively shoot at a given cell (assuming that the given
     cell is upwards-facing):
         1: Audience-side Red Cell
@@ -118,10 +136,8 @@ public class Turret extends SubsystemBase {
         3: Audience-side Blue Cell
         4: Scoring-side Blue Cell
     */
-        Pose2d pose = drive.getPose();
-        double heading = drive.getHeadingRadians();
-        double x = pose.getX() + 3.137269 * Math.cos(heading);
-        double y = pose.getY() + 3.137269 * Math.sin(heading);
+        double x = robotX + 3.137269 * Math.cos(heading);
+        double y = robotY + 3.137269 * Math.sin(heading);
         if (cell == 2) { y = 141.5 - y; }
         if (cell == 3) { x = 141.5 - x; }
         if (cell == 4) { y = 141.5 - y; x = 141.5 - x; }
@@ -138,7 +154,8 @@ public class Turret extends SubsystemBase {
 
     public void shootAtRPM(double rpm) { setVelocityRPM(rpm); }
     public void setVelocityRPM(double rpm) {
-        shooterMotor.setVelocity((Math.abs(rpm) * shooterMotor.getCPR() / 60.0) * 11/10);
+        targetVelocityTPS = (Math.abs(rpm) * shooterMotor.getCPR() / 60.0) * 11/10;
+        shooterMotor.setVelocity(targetVelocityTPS);
     }
 
     public double getRPM() {

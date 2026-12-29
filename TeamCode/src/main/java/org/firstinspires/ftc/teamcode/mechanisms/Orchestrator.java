@@ -36,7 +36,7 @@ public class Orchestrator extends CommandOpMode {
 
         Intake intake = new Intake(hardwareMap, telemetry);
         Indexer indexer = new Indexer(hardwareMap, telemetry);
-        vision = new Vision(hardwareMap);
+        vision = new Vision(hardwareMap, drive::setPose);
 
         GamepadEx driver = new GamepadEx(gamepad1);
 

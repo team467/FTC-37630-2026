@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.autos;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import com.pedropathing.math.Pose;
@@ -8,11 +9,14 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup;
 
 import com.pedropathing.follower.Follower;
+import com.seattlesolvers.solverslib.command.WaitCommand;
+
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
@@ -22,24 +26,23 @@ import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
 public class AutonomousOpModeTemplate extends CommandOpMode {
     private Follower follower;
     private Drive drive;
+    private Intake intake;
     private Indexer indexer;
     private Shooter shooter;
     private Turret turret;
 
     protected Pose startPose;
     protected Function<Follower, SequentialCommandGroup> route;
+    protected BooleanSupplier canShoot;
 
     private Supplier<Byte> targetCellSupplier;
+    private Supplier<Double> targetXSupplier;
+    private Supplier<Double> targetYSupplier;
     private byte targetCell;
     private double targetX;
     private double targetY;
 
     protected Command aim(byte cell) { return new InstantCommand(() -> targetCell = cell); }
-
-    private Command dynamicIndex() { return new RunCommand(() -> {
-        if (shooter.isAtTargetVelocity() && turret.canSee(targetCellSupplier.get(), drive)) {
-            indexer.forward(); }
-    }, indexer); }
 
     private Command updateTarget() { return new RunCommand(() -> {
         targetX = 57.5;
@@ -59,20 +62,25 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
         follower.update();
 
         drive = new Drive();
-        Intake intake = new Intake(hardwareMap, telemetry);
+        intake = new Intake(hardwareMap, telemetry);
         indexer = new Indexer(hardwareMap, telemetry);
         turret = new Turret();
         shooter = new Shooter(hardwareMap, telemetry);
 
-        Supplier<Double> targetXSupplier = () -> (targetX);
-        Supplier<Double> targetYSupplier = () -> (targetY);
+        canShoot = () -> turret.canSee(targetCellSupplier.get(), drive);
+        targetXSupplier = () -> (targetX);
+        targetYSupplier = () -> (targetY);
         targetCellSupplier = () -> (targetCell);
 
         schedule(new SequentialCommandGroup(
             new InstantCommand(turret::init, turret),
             new ParallelDeadlineGroup(
+                new WaitCommand(30000),
                 route.apply(follower),
-                dynamicIndex(),
+                new ConditionalCommand(
+                    indexer.forward(), indexer.stop(),
+                    () -> shooter.isAtTargetVelocity() && canShoot.getAsBoolean()
+                ),
                 intake.startMotor(),
                 intake.startServos(),
                 updateTarget(),
@@ -84,11 +92,7 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
                 ),
                 new RunCommand(telemetry::update)
             ),
-            new ParallelCommandGroup(
-                indexer.stop(),
-                intake.stopMotor(),
-                intake.stopServos()
-            )
+            new ParallelCommandGroup(indexer.stop(), intake.stopMotor(), intake.stopServos())
         ));
     }
 

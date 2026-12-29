@@ -8,51 +8,59 @@ import com.pedropathing.paths.interpolator.Interpolator;
 
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_FLOWER_MS;
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_GARDEN_MS;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.SHOOT_MS;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.TIP_MS;
 
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.Command;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.pedropathing.follower.Follower;
+import java.util.function.Supplier;
+import java.util.List;
 
 @Autonomous(name = "Evin-Red", group = "AutoOp")
 public class EvinV3_Red extends AutonomousOpModeTemplate {
-    PoseFactory poseFactory = PoseFactory.degrees();
+    private final PoseFactory poseFactory = PoseFactory.degrees();
 
     { startPose = poseFactory.of(84.1, 8.8, 90); }
-    Pose collectPrep = poseFactory.of(57.8, 8.8, 90);
-    Pose collectPrepControl1 = poseFactory.of(84.1, 12.8, 0);
-    Pose redFarFlower = poseFactory.of(46.8, 128.9, 90);
-    Pose redFarFlowerControl1 = poseFactory.of(59.8, 133.2, 0);
-    Pose collectPrep_2Start = poseFactory.of(46.8, 128.9, 90);
-    Pose collectPrep_2 = poseFactory.of(57.8, 127.1, -90);
-    Pose collectPrep_2Control1 = poseFactory.of(47.2786, 121.9088, 0);
-    Pose closeBlueFlower = poseFactory.of(94.6, 12.6, -90);
-    Pose closeBlueFlowerControl1 = poseFactory.of(53.6, 12.6, 0);
-    Pose collectPrep_3 = poseFactory.of(57.8, 17.3, 90);
-    Pose collectPrep_3Segment1Start = poseFactory.of(57.8, 17.3, -90);
-    Pose collectPrep_3Segment1End = poseFactory.of(57.8, 17.3, 0);
-    Pose collectPrep_3Segment2Start = poseFactory.of(57.8, 17.3, 0);
-    Pose collectPrep_3Segment2End = poseFactory.of(57.8, 17.3, 90);
-    Pose blueGarden = poseFactory.of(134.4, 131.5, 90);
-    Pose blueGardenControl1 = poseFactory.of(50.4, 131.5, 0);
-    Pose collectPrep_4 = poseFactory.of(57.8, 124.9, 270);
-    Pose collectPrep_4Segment1Heading = poseFactory.of(57.8, 124.9, 90);
-    Pose collectPrep_4Segment2Start = poseFactory.of(57.8, 124.9, 90);
-    Pose collectPrep_4Segment2End = poseFactory.of(57.8, 124.9, -90);
-    Pose redGarden = poseFactory.of(7.1, 10, -90);
-    Pose redGardenControl1 = poseFactory.of(63.3, 10, 0);
-    Pose redGardenControl2 = poseFactory.of(56.5, 49.9, 0);
-    Pose collectPrep_5 = poseFactory.of(57.8, 16.6, -270);
-    Pose collectPrep_5Segment1Heading = poseFactory.of(57.8, 16.6, -90);
-    Pose collectPrep_5Segment2Start = poseFactory.of(57.8, 16.6, -90);
-    Pose collectPrep_5Segment2End = poseFactory.of(57.8, 16.6, 90);
-    Pose park = poseFactory.of(10.2, 126, 14);
-    Pose parkControl1 = poseFactory.of(50.3, 70.8, 0);
-    Pose parkControl2 = poseFactory.of(82.3, 126, 0);
-    Pose parkSegment1Heading = poseFactory.of(10.2, 126, 90);
-    Pose parkSegment2Start = poseFactory.of(10.2, 126, 90);
-    Pose parkSegment2End = poseFactory.of(10.2, 126, 14);
+    private final Pose collectPrep = poseFactory.of(57.8, 8.8, 90);
+    private final Pose collectPrepControl1 = poseFactory.of(84.1, 12.8, 0);
+    private final Pose redFarFlower = poseFactory.of(46.8, 128.9, 90);
+    private final Pose redFarFlowerControl1 = poseFactory.of(59.8, 133.2, 0);
+    private final Pose collectPrep_2Start = poseFactory.of(46.8, 128.9, 90);
+    private final Pose collectPrep_2 = poseFactory.of(57.8, 127.1, -90);
+    private final Pose collectPrep_2Control1 = poseFactory.of(47.2786, 121.9088, 0);
+    private final Pose closeBlueFlower = poseFactory.of(94.6, 12.6, -90);
+    private final Pose closeBlueFlowerControl1 = poseFactory.of(53.6, 12.6, 0);
+    private final Pose collectPrep_3 = poseFactory.of(57.8, 17.3, 90);
+    private final Pose collectPrep_3Segment1Start = poseFactory.of(57.8, 17.3, -90);
+    private final Pose collectPrep_3Segment1End = poseFactory.of(57.8, 17.3, 0);
+    private final Pose collectPrep_3Segment2Start = poseFactory.of(57.8, 17.3, 0);
+    private final Pose collectPrep_3Segment2End = poseFactory.of(57.8, 17.3, 90);
+    private final Pose blueGarden = poseFactory.of(134.4, 131.5, 90);
+    private final Pose blueGardenControl1 = poseFactory.of(50.4, 131.5, 0);
+    private final Pose collectPrep_4 = poseFactory.of(57.8, 124.9, 270);
+    private final Pose collectPrep_4Segment1Heading = poseFactory.of(57.8, 124.9, 90);
+    private final Pose collectPrep_4Segment2Start = poseFactory.of(57.8, 124.9, 90);
+    private final Pose collectPrep_4Segment2End = poseFactory.of(57.8, 124.9, -90);
+    private final Pose redGarden = poseFactory.of(7.1, 10, -90);
+    private final Pose redGardenControl1 = poseFactory.of(63.3, 10, 0);
+    private final Pose redGardenControl2 = poseFactory.of(56.5, 49.9, 0);
+    private final Pose collectPrep_5 = poseFactory.of(57.8, 16.6, -270);
+    private final Pose collectPrep_5Segment1Heading = poseFactory.of(57.8, 16.6, -90);
+    private final Pose collectPrep_5Segment2Start = poseFactory.of(57.8, 16.6, -90);
+    private final Pose collectPrep_5Segment2End = poseFactory.of(57.8, 16.6, 90);
+    private final Pose park = poseFactory.of(10.2, 126, 14);
+    private final Pose parkControl1 = poseFactory.of(50.3, 70.8, 0);
+    private final Pose parkControl2 = poseFactory.of(82.3, 126, 0);
+    private final Pose parkSegment1Heading = poseFactory.of(10.2, 126, 90);
+    private final Pose parkSegment2Start = poseFactory.of(10.2, 126, 90);
+    private final Pose parkSegment2End = poseFactory.of(10.2, 126, 14);
 
     Path collectPrep() {
         return Paths.curve(startPose, collectPrepControl1, collectPrep).constant(collectPrep);
@@ -94,22 +102,50 @@ public class EvinV3_Red extends AutonomousOpModeTemplate {
         return Paths.curve(collectPrep_5, parkControl1, parkControl2, park).heading(Interpolator.piecewise().until(0.57, Interpolator.constant(parkSegment1Heading)).until(1, Interpolator.linear(parkSegment2Start, parkSegment2End)));
     }
 
+    private Command routePiece(
+        Follower follower, byte cell, long intakeMS, List<Supplier<Path>> paths
+    ) {
+        return new SequentialCommandGroup(
+            aim(cell),
+            new ParallelCommandGroup(
+                new SequentialCommandGroup(
+                    new FollowPathCommand(follower, paths.get(0).get()),
+                    new WaitCommand(intakeMS),
+                    new FollowPathCommand(follower, paths.get(1).get())
+                ),
+                new SequentialCommandGroup(
+                    new WaitUntilCommand(super.canShoot),
+                    new WaitCommand(8 * SHOOT_MS + TIP_MS)
+                )
+            )
+        );
+    }
+
     {
         route =
             follower -> new SequentialCommandGroup(
-                new FollowPathCommand(follower, collectPrep()),
-                new FollowPathCommand(follower, redFarFlower()),
-                new WaitCommand(INTAKE_FLOWER_MS),
-                new FollowPathCommand(follower, collectPrep_2()),
-                new FollowPathCommand(follower, closeBlueFlower()),
-                new WaitCommand(INTAKE_FLOWER_MS),
-                new FollowPathCommand(follower, collectPrep_3()),
-                new FollowPathCommand(follower, blueGarden()),
-                new WaitCommand(INTAKE_GARDEN_MS),
-                new FollowPathCommand(follower, collectPrep_4()),
-                new FollowPathCommand(follower, redGarden()),
-                new WaitCommand(INTAKE_GARDEN_MS),
-                new FollowPathCommand(follower, collectPrep_5()),
+                aim((byte) 1),
+                new ParallelCommandGroup(
+                    new FollowPathCommand(follower, collectPrep()),
+                    new WaitCommand(3 * SHOOT_MS + TIP_MS)
+                ),
+                routePiece(
+                    follower, (byte) 2, INTAKE_FLOWER_MS,
+                    List.of(this::redFarFlower, this::collectPrep_2)
+                ),
+                routePiece(
+                    follower, (byte) 1, INTAKE_FLOWER_MS,
+                    List.of(this::closeBlueFlower, this::collectPrep_3)
+                ),
+                routePiece(
+                    follower, (byte) 2, INTAKE_GARDEN_MS,
+                    List.of(this::blueGarden, this::collectPrep_4)
+                ),
+                routePiece(
+                    follower, (byte) 1, INTAKE_GARDEN_MS,
+                    List.of(this::redGarden, this::collectPrep_5)
+                ),
+                aim((byte) 2),
                 new FollowPathCommand(follower, park())
             );
     }

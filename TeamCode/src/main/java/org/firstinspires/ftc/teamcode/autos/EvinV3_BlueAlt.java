@@ -6,23 +6,28 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.api.Paths;
 import com.pedropathing.paths.interpolator.Interpolator;
 
-import com.pedropathing.follower.Follower;
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_FLOWER_MS;
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_GARDEN_MS;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.SHOOT_MS;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.TIP_MS;
 
-import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.Command;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import java.util.function.Function;
+import com.pedropathing.follower.Follower;
+import java.util.function.Supplier;
+import java.util.List;
 
 @Autonomous(name = "Evin-BlueAlt", group = "AutoOp")
 public class EvinV3_BlueAlt extends AutonomousOpModeTemplate {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose startPose = poseFactory.of(122.4, 132.7, -90);
+    { Pose startPose = poseFactory.of(122.4, 132.7, -90); }
     private final Pose collectPrep = poseFactory.of(83.7, 132.7, -90);
     private final Pose collectPrepControl1 = poseFactory.of(103.1, 129.7, 0);
     private final Pose redFarFlower = poseFactory.of(94.7, 12.6, -90);

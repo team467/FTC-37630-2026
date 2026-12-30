@@ -25,7 +25,7 @@ public class Turret extends SubsystemBase {
     private static final double CAMERA_OFFSET_X = 0.0;
     private static final double CAMERA_OFFSET_Y = 0.0;
 
-    private static final double TICKS_PER_REV = 312;
+    private static final double TICKS_PER_REV = 537.7;
     private static final double TURRET_GEAR_RATIO = 4.1;
     private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
     private static final double kP = 0.8;

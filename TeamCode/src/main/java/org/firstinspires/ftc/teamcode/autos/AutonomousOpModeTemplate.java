@@ -12,6 +12,7 @@ import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup;
+import com.seattlesolvers.solverslib.command.LambdaCommand;
 
 import com.pedropathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
@@ -72,7 +73,7 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
         xSupplier = () -> (x);
         ySupplier = () -> (y);
 
-        schedule(new SequentialCommandGroup(
+        schedule(LambdaCommand.from(
             new ParallelDeadlineGroup(
                 new WaitCommand(30000),
                 route.apply(follower),
@@ -89,9 +90,10 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
                     targetXSupplier, targetYSupplier
                 ),
                 new RunCommand(telemetry::update)
-            ),
+            )
+        ).setEnd(() -> schedule(
             new ParallelCommandGroup(indexer.stop(), intake.stopMotor(), intake.stopServos())
-        ));
+        )));
     }
 
     @Override

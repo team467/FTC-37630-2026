@@ -41,7 +41,7 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
     private double heading;
 
     protected BooleanSupplier canShoot = () -> {
-        if (!turret.isAtTarget(3)) { return false; }
+        if (!turret.isAtTarget(AutosConstants.AIM_TOLERANCE_DEGREES)) { return false; }
         if (!shooter.isAtTargetVelocity()) { return false; }
         // Checks whether the robot could effectively shoot at the target
         double x = this.x + 3.137269 * Math.cos(this.heading);

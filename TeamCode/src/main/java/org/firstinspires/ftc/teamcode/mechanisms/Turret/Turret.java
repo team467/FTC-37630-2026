@@ -12,6 +12,7 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import com.seattlesolvers.solverslib.geometry.Pose2d;
 import com.pedropathing.math.Pose;
+import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 public class Turret extends SubsystemBase {
@@ -78,6 +79,10 @@ public class Turret extends SubsystemBase {
     }
 
     private void shoot(double distance) { double rpm = distance; setVelocityRPM(rpm); }
+
+    public Command moveToAngle(DoubleSupplier angle) {
+        return run(() -> moveToAngle(angle.getAsDouble()));
+    }
 
     public void moveToAngle(double angle) {
         targetAngleRad = angle;

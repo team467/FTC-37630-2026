@@ -59,6 +59,8 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
         x = pose.x(); y = pose.y(); heading = pose.heading();
     }
 
+    private ParallelDeadlineGroup main;
+
     @Override
     public void initialize() {
         follower = org.firstinspires.ftc.teamcode.pedro.Constants.create(hardwareMap);
@@ -73,32 +75,33 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
         xSupplier = () -> (x);
         ySupplier = () -> (y);
 
-        schedule(LambdaCommand.from(
-            new ParallelDeadlineGroup(
-                new WaitCommand(30000),
-                route.apply(follower),
-                new RunCommand(this::updatePos),
-                new ConditionalCommand(
-                    indexer.forward(),
-                    indexer.stop(),
-                    canShoot
-                ),
-                intake.startMotor(),
-                intake.startServos(),
-                turret.shoot(
-                    xSupplier, ySupplier,
-                    targetXSupplier, targetYSupplier
-                ),
-                new RunCommand(telemetry::update)
-            )
-        ).setEnd(() -> schedule(
-            new ParallelCommandGroup(indexer.stop(), intake.stopMotor(), intake.stopServos())
-        )));
+        main = new ParallelDeadlineGroup(
+            new WaitCommand(30000),
+            route.apply(follower),
+            new RunCommand(this::updatePos),
+            new ConditionalCommand(
+                indexer.forward(),
+                indexer.stop(),
+                canShoot
+            ),
+            intake.intake(),
+            turret.shoot(
+                xSupplier, ySupplier,
+                targetXSupplier, targetYSupplier
+            ),
+            new RunCommand(telemetry::update)
+        );
+
+        schedule(main);
     }
 
     @Override
     public void preRun() { follower.setPose(startPose); }
 
     @Override
-    public void run() { follower.update(); super.run(); }
+    public void run() {
+        follower.update();
+        if (main.isFinished()) { schedule(indexer.stop()); }
+        super.run();
+    }
 }

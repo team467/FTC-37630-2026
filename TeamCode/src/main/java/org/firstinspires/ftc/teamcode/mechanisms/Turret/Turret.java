@@ -1,11 +1,14 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
+
+import java.util.function.DoubleSupplier;
 
 public class Turret extends SubsystemBase{
 
@@ -28,7 +31,9 @@ public class Turret extends SubsystemBase{
 
     private double targetAngleRad = 0.0;
 
-    public void init() {
+    public void init() { init(hardwareMap); }
+
+    public void init(HardwareMap hardwareMap) {
 
         turretMotor = new MotorEx(hardwareMap, "turretMotor");
         turretMotor.resetEncoder();
@@ -56,10 +61,14 @@ public class Turret extends SubsystemBase{
         setVelocityRPM(rpm);
     }
 
+    public Command moveToAngle(DoubleSupplier angle) {
+        return run(() -> moveToAngle(angle.getAsDouble()));
+    }
+
     public void moveToAngle(double angle) {
         targetAngleRad = angle;
-        double currentAngle = getCurrentAngleRadians();
-        double power = positionPIDF.calculate(currentAngle, angle);
+        double error = angleWrap(angle - getCurrentAngleRadians());
+        double power = positionPIDF.calculate(-error, 0);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
     }
     

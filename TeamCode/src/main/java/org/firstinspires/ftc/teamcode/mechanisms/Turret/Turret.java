@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
-
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
 import com.qualcomm.robotcore.util.Range;
@@ -26,14 +25,15 @@ public class Turret extends SubsystemBase {
     private static final double TICKS_PER_REV = 312;
     private static final double TURRET_GEAR_RATIO = 4.1;
     private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
-    private static final double kP = 0.8;
-    private static final double kD = 0.05;
-    private static final double kI = 0;
-    private static final double kF_Chassis = 0.15;
+    private static double kP = 0.8;
+    private static double kD = 0.05;
+    private static double kI = 0;
+    private static double kF_Chassis = 0.15;
 
     private double targetAngleRad = 0.0;
 
     public void init() {
+
         turretMotor = new MotorEx(hardwareMap, "turretMotor");
         turretMotor.resetEncoder();
 
@@ -44,30 +44,37 @@ public class Turret extends SubsystemBase {
         shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
         shooterMotor.setVeloCoefficients(1.1, 0, 0);
     }
-    public Command shoot(
-        double robotX, double robotY,
-        double hiveX, double hiveY
-    ) { return run(() -> {
-        double angle = Math.atan2(hiveY - robotY, hiveX - robotX);
-        moveToAngle(angle);
+    public Command shoot(double robotX, double robotY, double robotHeading, double hiveX, double hiveY) {
 
-        double distance = Math.sqrt(Math.pow(robotX - hiveX, 2) + Math.pow(robotY - hiveY, 2));
-        shoot(distance);
-    });}
+        return run(() -> {
+            double angle = Math.atan2(hiveY - robotY, hiveX - robotX);
+            moveToAngle(angle);
+
+            double distance = Math.sqrt(Math.pow(robotX - hiveX, 2) + Math.pow(robotY - hiveY, 2));
+            shoot(distance);
+        });
+    }
 
     public Command shoot(
         Supplier<Double> robotX, Supplier<Double> robotY,
         Supplier<Double> hiveX, Supplier<Double> hiveY
-    ) { return run(() -> {
-        moveToAngle(Math.atan2(hiveY.get() - robotY.get(), hiveX.get() - robotX.get()));
+    ) {
 
-        shoot(Math.sqrt(
-            Math.pow(robotX.get() - hiveX.get(), 2)
-            + Math.pow(robotY.get() - hiveY.get(), 2)
-        ));
-    });}
+        return run(() -> {
+            double angle = Math.atan2(hiveY.get() - robotY.get(), hiveX.get() - robotX.get());
+            moveToAngle(angle);
 
-    private void shoot(double distance) { double rpm = distance; setVelocityRPM(rpm); }
+            double distance = Math.sqrt(
+                Math.pow(robotX.get() - hiveX.get(), 2) + Math.pow(robotY.get() - hiveY.get(), 2)
+            );
+            shoot(distance);
+        });
+    }
+
+    private void shoot(double distance) {
+        double rpm = distance;
+        setVelocityRPM(rpm);
+    }
 
     public void moveToAngle(double angle) {
         targetAngleRad = angle;
@@ -113,51 +120,47 @@ public class Turret extends SubsystemBase {
         return turretMotor.getCurrentPosition() / TICKS_PER_RADIAN;
     }
 
-    public boolean canSee(byte cell, double x, double y, double heading) {
-    /* Checks whether the robot could effectively shoot at a given cell (assuming that the given
-    cell is upwards-facing):
-        1: Audience-side Red Cell
-        2: Scoring-side Red Cell
-        3: Audience-side Blue Cell
-        4: Scoring-side Blue Cell
-    */
-        x += 3.137269 * Math.cos(heading);
-        y += 3.137269 * Math.sin(heading);
-        if (cell == 2) { y = 141.5 - y; }
-        if (cell == 3) { x = 141.5 - x; }
-        if (cell == 4) { y = 141.5 - y; x = 141.5 - x; }
-        if (x < 49.2) { return (y <= ((23 * x)/191) + (double) (16695/382)); }
-        else if (x <= 66.4) { return (y <= 49.4); }
-        else { return (y <= ((-23 * x)/(191)) + (double) (110063 / 1910)); }
-    }
-
     private double angleWrap(double angle) {
         while (angle > Math.PI) angle -= 2.0 * Math.PI;
         while (angle < -Math.PI) angle += 2.0 * Math.PI;
         return angle;
     }
 
-    public void shootAtRPM(double rpm) { setVelocityRPM(rpm); }
+    public void shootAtRPM(double rpm) {
+        setVelocityRPM(rpm);
+    }
     public void setVelocityRPM(double rpm) {
-        shooterMotor.setVelocity((Math.abs(rpm) * shooterMotor.getCPR() / 60.0) * 11/10);
+        double cpr = shooterMotor.getCPR();
+
+        shooterMotor.setVelocity((Math.abs(rpm) * cpr / 60.0) * 11/10);
     }
 
     public double getRPM() {
-        return shooterMotor.getVelocity() / shooterMotor.getCPR() * 60.0;
+        double cpr = shooterMotor.getCPR();
+
+        return shooterMotor.getVelocity() / cpr * 60.0;
+
     }
 
     public boolean isAtTargetVelocity() {
         if (targetVelocityTPS <= 0) return false;
 
         return Math.abs(
-            Math.abs(shooterMotor.getVelocity()) - targetVelocityTPS
+                Math.abs(shooterMotor.getVelocity()) - targetVelocityTPS
         ) <= VELOCITY_TOLERANCE;
     }
 
-    public double getTargetRPM() { return targetVelocityTPS / shooterMotor.getCPR() * 60.0; }
+    public double getTargetRPM() {
+        double cpr = shooterMotor.getCPR();
 
-    public Command stopShooter() { return run(() -> {
-        targetVelocityTPS = 0;
-        shooterMotor.stopMotor();
-    }); }
+        return targetVelocityTPS / cpr * 60.0;
+
+    }
+
+    public Command stopShooter() {
+        return run(() -> {
+            targetVelocityTPS = 0;
+            shooterMotor.stopMotor();
+        });
+    }
 }

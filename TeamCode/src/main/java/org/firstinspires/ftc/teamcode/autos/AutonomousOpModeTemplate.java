@@ -49,6 +49,24 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
 
     protected Command aim(byte cell) { return new InstantCommand(() -> targetCell = cell); }
 
+    public boolean canSee(byte cell, double x, double y, double heading) {
+    /* Checks whether the robot could effectively shoot at a given cell (assuming that the given
+    cell is upwards-facing):
+        1: Audience-side Red Cell
+        2: Scoring-side Red Cell
+        3: Audience-side Blue Cell
+        4: Scoring-side Blue Cell
+    */
+        x += 3.137269 * Math.cos(heading);
+        y += 3.137269 * Math.sin(heading);
+        if (cell == 2) { y = 141.5 - y; }
+        if (cell == 3) { x = 141.5 - x; }
+        if (cell == 4) { y = 141.5 - y; x = 141.5 - x; }
+        if (x < 49.2) { return (y <= ((23 * x)/191) + (double) (16695/382)); }
+        else if (x <= 66.4) { return (y <= 49.4); }
+        else { return (y <= ((-23 * x)/(191)) + (double) (110063 / 1910)); }
+    }
+
     private void updatePos() { Pose pose = follower.pose();
         x = pose.x(); y = pose.y(); heading = pose.heading();
     }

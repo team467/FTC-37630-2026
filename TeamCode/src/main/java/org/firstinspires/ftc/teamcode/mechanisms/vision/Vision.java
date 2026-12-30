@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.mechanisms.vision;
 import android.util.Size;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -15,7 +16,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
-public final class Vision implements AutoCloseable {
+public final class Vision extends SubsystemBase implements AutoCloseable {
 
     @FunctionalInterface
     public interface RobotPoseSetter {
@@ -97,7 +98,8 @@ public final class Vision implements AutoCloseable {
                 .build();
     }
 
-    public void update() {
+    @Override
+    public void periodic() {
         List<AprilTagDetection> detections =
                 processor.getFreshDetections();
 

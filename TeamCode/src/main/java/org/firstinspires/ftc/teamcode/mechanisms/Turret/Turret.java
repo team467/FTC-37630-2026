@@ -56,6 +56,19 @@ public class Turret extends SubsystemBase{
         });
     }
 
+    public Command shoot(DoubleSupplier angle, DoubleSupplier distance) {
+        return runEnd(
+                () -> {
+                    moveToAngle(angle.getAsDouble());
+                    shoot(distance.getAsDouble());
+                },
+                () -> {
+                    targetVelocityTPS = 0;
+                    shooterMotor.stopMotor();
+                }
+        );
+    }
+
     private void shoot(double distance) {
         double rpm = distance;
         setVelocityRPM(rpm);
@@ -67,8 +80,8 @@ public class Turret extends SubsystemBase{
 
     public void moveToAngle(double angle) {
         targetAngleRad = angle;
-        double error = angleWrap(angle - getCurrentAngleRadians());
-        double power = positionPIDF.calculate(-error, 0);
+        double currentAngle = getCurrentAngleRadians();
+        double power = positionPIDF.calculate(currentAngle, angle);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
     }
     
@@ -121,7 +134,8 @@ public class Turret extends SubsystemBase{
     public void setVelocityRPM(double rpm) {
         double cpr = shooterMotor.getCPR();
 
-        shooterMotor.setVelocity((Math.abs(rpm) * cpr / 60.0) * 11/10);
+        targetVelocityTPS = (Math.abs(rpm) * cpr / 60.0) * 11/10;
+        shooterMotor.setVelocity(targetVelocityTPS);
     }
 
     public double getRPM() {

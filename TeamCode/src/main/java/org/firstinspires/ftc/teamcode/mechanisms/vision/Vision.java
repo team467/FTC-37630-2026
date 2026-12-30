@@ -12,10 +12,13 @@ import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.RobotLog;
+import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import java.util.List;
 
-public final class Vision implements AutoCloseable {
+public final class Vision extends SubsystemBase implements AutoCloseable {
 
     @FunctionalInterface
     public interface RobotPoseSetter {
@@ -41,9 +44,9 @@ public final class Vision implements AutoCloseable {
     private static final double LINEAR_STDDEV_BASELINE = 1.0;
     private static final double ANGULAR_STDDEV_BASELINE = 1.0;
 
-    private static final double CAMERA_X = 0.0;
-    private static final double CAMERA_Y = 0.0;
-    private static final double CAMERA_Z = 0.0;
+    private static final double CAMERA_X = 2.0717;
+    private static final double CAMERA_Y = 7.7;
+    private static final double CAMERA_Z = 8.695;
 
     private static final double CAMERA_YAW = 0.0;
     private static final double CAMERA_PITCH = -90.0;
@@ -97,7 +100,8 @@ public final class Vision implements AutoCloseable {
                 .build();
     }
 
-    public void update() {
+    @Override
+    public void periodic() {
         List<AprilTagDetection> detections =
                 processor.getFreshDetections();
 
@@ -214,7 +218,7 @@ public final class Vision implements AutoCloseable {
             return;
         }
 
-        poseSetter.setPose(x, y, heading);
+        // poseSetter.setPose(x, y, heading);
     }
 
     public double getHiveDistance() {

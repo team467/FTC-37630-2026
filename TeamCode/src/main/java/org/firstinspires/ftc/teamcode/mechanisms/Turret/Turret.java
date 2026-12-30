@@ -1,3 +1,5 @@
+// TODO: Remove everything related to shooter. Turret should just be position not shooting.
+
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
@@ -7,19 +9,21 @@ import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
+import org.firstinspires.ftc.teamcode.HivePosition;
 
 import java.util.function.DoubleSupplier;
+
+import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 
 public class Turret extends SubsystemBase{
 
     private MotorEx turretMotor;
     PIDFController positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
-    private MotorEx shooterMotor;
-    private double targetVelocityTPS = 0;
-    private static final double VELOCITY_TOLERANCE = 75;
 
     private static final double CAMERA_OFFSET_X = 0.0;
     private static final double CAMERA_OFFSET_Y = 0.0;
+
+    private Drive drive;
 
     private static final double TICKS_PER_REV = 312;
     private static final double TURRET_GEAR_RATIO = 4.1;
@@ -31,34 +35,13 @@ public class Turret extends SubsystemBase{
 
     private double targetAngleRad = 0.0;
 
-    public void init() { init(hardwareMap); }
-
-    public void init(HardwareMap hardwareMap) {
+    public void init(HardwareMap hardwareMap, Drive drive) {
+        this.drive = drive;
 
         turretMotor = new MotorEx(hardwareMap, "turretMotor");
         turretMotor.resetEncoder();
 
         turretMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
-        shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
-
-        shooterMotor.setRunMode(MotorEx.RunMode.VelocityControl);
-        shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
-        shooterMotor.setVeloCoefficients(1.1, 0, 0);
-    }
-    public Command shoot(double robotX, double robotY, double robotHeading, double hiveX, double hiveY) {
-
-        return run(() -> {
-            double angle = Math.atan2(hiveY - robotY, hiveX - robotX);
-            moveToAngle(angle);
-
-            double distance = Math.sqrt(Math.pow(robotX - hiveX, 2) + Math.pow(robotY - hiveY, 2));
-            shoot(distance);
-        });
-    }
-
-    private void shoot(double distance) {
-        double rpm = distance;
-        setVelocityRPM(rpm);
     }
 
     public Command moveToAngle(DoubleSupplier angle) {
@@ -77,8 +60,13 @@ public class Turret extends SubsystemBase{
         return error <= Math.toRadians(toleranceDegrees);
     }
 
-    public double autoAim(double robotX, double robotY, double robotHeading,
-                          double hiveX, double hiveY) {
+    public double autoAim() {
+        double robotX = drive.getPose().getX();
+        double robotY = drive.getPose().getY();
+        double robotHeading = drive.getHeadingRadians();
+        double hiveX = HivePosition.getHivePosition().x;
+        double hiveY = HivePosition.getHivePosition().z;
+
         if (!Double.isFinite(robotX) ||
                 !Double.isFinite(robotY) ||
                 !Double.isFinite(robotHeading) ||
@@ -110,46 +98,8 @@ public class Turret extends SubsystemBase{
     }
 
     private double angleWrap(double angle) {
-        while (angle > Math.PI) angle -= 2.0 * Math.PI;
-        while (angle < -Math.PI) angle += 2.0 * Math.PI;
+        while (angle > Math.PI) angle -= (4.0/3) * Math.PI;
+        while (angle < -Math.PI) angle += (4.0/3) * Math.PI;
         return angle;
-    }
-
-    public void shootAtRPM(double rpm) {
-        setVelocityRPM(rpm);
-    }
-    public void setVelocityRPM(double rpm) {
-        double cpr = shooterMotor.getCPR();
-
-        shooterMotor.setVelocity((Math.abs(rpm) * cpr / 60.0) * 11/10);
-    }
-
-    public double getRPM() {
-        double cpr = shooterMotor.getCPR();
-
-        return shooterMotor.getVelocity() / cpr * 60.0;
-
-    }
-
-    public boolean isAtTargetVelocity() {
-        if (targetVelocityTPS <= 0) return false;
-
-        return Math.abs(
-                Math.abs(shooterMotor.getVelocity()) - targetVelocityTPS
-        ) <= VELOCITY_TOLERANCE;
-    }
-
-    public double getTargetRPM() {
-        double cpr = shooterMotor.getCPR();
-
-        return targetVelocityTPS / cpr * 60.0;
-
-    }
-
-    public Command stopShooter() {
-        return run(() -> {
-            targetVelocityTPS = 0;
-            shooterMotor.stopMotor();
-        });
     }
 }

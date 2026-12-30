@@ -41,7 +41,7 @@ public class ShooterOpMode extends CommandOpMode {
     public void setVelocityRPM(double rpm) {
         double cpr = shooterMotor.getCPR();
 
-        shooterMotor.setVelocity((Math.abs(rpm) * cpr / 60.0) * 11 / 10);
+        shooterMotor.setVelocity(Math.abs(rpm) * cpr / 60.0);
     }
 
     public double getRPM() {

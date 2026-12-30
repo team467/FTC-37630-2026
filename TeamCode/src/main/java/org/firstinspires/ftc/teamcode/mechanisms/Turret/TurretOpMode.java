@@ -9,7 +9,7 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 @TeleOp(name = "Turret OpMode")
 public class TurretOpMode extends CommandOpMode {
     private MotorEx turretMotor;
-    PIDFController positionPIDF = new PIDFController(0.8, 0, 0.05, 0.15);
+    PIDFController positionPIDF = new PIDFController(0.1, 0, 0, 0);
     private static final double TICKS_PER_REV = 312;
     private static final double TURRET_GEAR_RATIO = 4.1;
     public double getCurrentAngleRadians() {

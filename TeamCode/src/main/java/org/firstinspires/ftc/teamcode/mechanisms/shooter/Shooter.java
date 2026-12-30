@@ -41,6 +41,10 @@ public class Shooter extends SubsystemBase {
         });
     }
 
+    public double getRPM() {
+        return shooterMotor.getVelocity() / shooterMotor.getCPR() * 60.0;
+    }
+
     public boolean isAtTargetVelocity() {
         if (targetVelocity == 0) {
             return false;
@@ -53,7 +57,7 @@ public class Shooter extends SubsystemBase {
     public void periodic() {
         double ticksPerRev = shooterMotor.getCPR();
 
-        telemetry.addData("Shooter RPM", shooterMotor.getVelocity() / ticksPerRev * 60.0);
+        telemetry.addData("Shooter RPM", getRPM());
         telemetry.addData("Shooter Target RPM", targetVelocity / ticksPerRev * 60.0);
         telemetry.addData("Shooter At Speed", isAtTargetVelocity());
     }

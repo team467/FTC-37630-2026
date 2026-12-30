@@ -14,9 +14,6 @@ public class Turret extends SubsystemBase{
 
     private MotorEx turretMotor;
     PIDFController positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
-    private MotorEx shooterMotor;
-    private double targetVelocityTPS = 0;
-    private static final double VELOCITY_TOLERANCE = 75;
 
     private static final double CAMERA_OFFSET_X = 0.0;
     private static final double CAMERA_OFFSET_Y = 0.0;
@@ -39,39 +36,6 @@ public class Turret extends SubsystemBase{
         turretMotor.resetEncoder();
 
         turretMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
-        shooterMotor = new MotorEx(hardwareMap, "shooterMotor");
-
-        shooterMotor.setRunMode(MotorEx.RunMode.VelocityControl);
-        shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
-        shooterMotor.setVeloCoefficients(1.1, 0, 0);
-    }
-    public Command shoot(double robotX, double robotY, double robotHeading, double hiveX, double hiveY) {
-
-        return run(() -> {
-            double angle = Math.atan2(hiveY - robotY, hiveX - robotX);
-            moveToAngle(angle);
-
-            double distance = Math.sqrt(Math.pow(robotX - hiveX, 2) + Math.pow(robotY - hiveY, 2));
-            shoot(distance);
-        });
-    }
-
-    public Command shoot(DoubleSupplier angle, DoubleSupplier distance) {
-        return runEnd(
-                () -> {
-                    moveToAngle(angle.getAsDouble());
-                    shoot(distance.getAsDouble());
-                },
-                () -> {
-                    targetVelocityTPS = 0;
-                    shooterMotor.stopMotor();
-                }
-        );
-    }
-
-    private void shoot(double distance) {
-        double rpm = distance;
-        setVelocityRPM(rpm);
     }
 
     public Command moveToAngle(DoubleSupplier angle) {
@@ -126,44 +90,5 @@ public class Turret extends SubsystemBase{
         while (angle > Math.PI) angle -= 2.0 * Math.PI;
         while (angle < -Math.PI) angle += 2.0 * Math.PI;
         return angle;
-    }
-
-    public void shootAtRPM(double rpm) {
-        setVelocityRPM(rpm);
-    }
-    public void setVelocityRPM(double rpm) {
-        double cpr = shooterMotor.getCPR();
-
-        targetVelocityTPS = (Math.abs(rpm) * cpr / 60.0) * 11/10;
-        shooterMotor.setVelocity(targetVelocityTPS);
-    }
-
-    public double getRPM() {
-        double cpr = shooterMotor.getCPR();
-
-        return shooterMotor.getVelocity() / cpr * 60.0;
-
-    }
-
-    public boolean isAtTargetVelocity() {
-        if (targetVelocityTPS <= 0) return false;
-
-        return Math.abs(
-                Math.abs(shooterMotor.getVelocity()) - targetVelocityTPS
-        ) <= VELOCITY_TOLERANCE;
-    }
-
-    public double getTargetRPM() {
-        double cpr = shooterMotor.getCPR();
-
-        return targetVelocityTPS / cpr * 60.0;
-
-    }
-
-    public Command stopShooter() {
-        return run(() -> {
-            targetVelocityTPS = 0;
-            shooterMotor.stopMotor();
-        });
     }
 }

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.mechanisms.Turret;
+package org.firstinspires.ftc.teamcode.mechanisms.shooter;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.CommandOpMode;

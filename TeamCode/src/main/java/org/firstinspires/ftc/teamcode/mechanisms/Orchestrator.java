@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Turret.Turret;
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
+import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
 
 @TeleOp(name = "Orchestrator")
@@ -27,6 +28,7 @@ public class Orchestrator extends CommandOpMode {
 
     private Drive drive;
     private Turret turret;
+    private Shooter shooter;
     private Vision vision;
 
     private boolean isRed = true;
@@ -39,6 +41,7 @@ public class Orchestrator extends CommandOpMode {
         turret = new Turret();
         turret.init(hardwareMap);
 
+        shooter = new Shooter(hardwareMap, telemetry);
         Intake intake = new Intake(hardwareMap, telemetry);
         Indexer indexer = new Indexer(hardwareMap, telemetry);
         vision = new Vision(hardwareMap, drive::setPose);
@@ -64,7 +67,7 @@ public class Orchestrator extends CommandOpMode {
                 .whenPressed(new InstantCommand(() -> isRed = !isRed));
 
         Button shootButton = driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER);
-        shootButton.whenHeld(turret.shoot(this::getHiveAngle, this::getHiveDistance));
+        shootButton.whenHeld(shooter.shootToHive(this::getHiveDistance));
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .or(shootButton.and(new Trigger(this::isReadyToShoot)))
@@ -78,7 +81,6 @@ public class Orchestrator extends CommandOpMode {
         telemetry.addData("Alliance", isRed ? "Red" : "Blue");
         telemetry.addData("Heading", drive.getHeadingDegrees());
         telemetry.addData("Hive Distance", getHiveDistance());
-        telemetry.addData("Shooter RPM", turret.getRPM());
         telemetry.addData("Ready To Shoot", isReadyToShoot());
         telemetry.update();
     }
@@ -111,6 +113,6 @@ public class Orchestrator extends CommandOpMode {
     }
 
     private boolean isReadyToShoot() {
-        return turret.isAtTarget(AIM_TOLERANCE_DEGREES) && turret.isAtTargetVelocity();
+        return turret.isAtTarget(AIM_TOLERANCE_DEGREES) && shooter.isAtTargetVelocity();
     }
 }

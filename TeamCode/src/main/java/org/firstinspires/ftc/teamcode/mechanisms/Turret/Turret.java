@@ -1,14 +1,16 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
+
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
-import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
+import java.util.function.DoubleSupplier;
+
 import java.util.function.Supplier;
 
 public class Turret extends SubsystemBase {
@@ -25,15 +27,16 @@ public class Turret extends SubsystemBase {
     private static final double TICKS_PER_REV = 312;
     private static final double TURRET_GEAR_RATIO = 4.1;
     private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
-    private static double kP = 0.8;
-    private static double kD = 0.05;
-    private static double kI = 0;
-    private static double kF_Chassis = 0.15;
+    private static final double kP = 0.8;
+    private static final double kD = 0.05;
+    private static final double kI = 0;
+    private static final double kF_Chassis = 0.15;
 
     private double targetAngleRad = 0.0;
 
-    public void init() {
+    public void init() { init(hardwareMap); }
 
+    public void init(HardwareMap hardwareMap) {
         turretMotor = new MotorEx(hardwareMap, "turretMotor");
         turretMotor.resetEncoder();
 
@@ -76,10 +79,14 @@ public class Turret extends SubsystemBase {
         setVelocityRPM(rpm);
     }
 
+    public Command moveToAngle(DoubleSupplier angle) {
+        return run(() -> moveToAngle(angle.getAsDouble()));
+    }
+
     public void moveToAngle(double angle) {
         targetAngleRad = angle;
-        double currentAngle = getCurrentAngleRadians();
-        double power = positionPIDF.calculate(currentAngle, angle);
+        double error = angleWrap(angle - getCurrentAngleRadians());
+        double power = positionPIDF.calculate(-error, 0);
         turretMotor.set(Range.clip(power, -1.0, 1.0));
     }
 

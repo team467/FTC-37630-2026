@@ -2,6 +2,9 @@ package org.firstinspires.ftc.teamcode.mechanisms.intake;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.seattlesolvers.solverslib.command.LambdaCommand;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.CRServo;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
@@ -45,6 +48,13 @@ public class Intake extends SubsystemBase {
             leftIntakeServo.set(0);
             rightIntakeServo.set(0);
         });
+    }
+
+    public Command intake() {
+        return LambdaCommand.from(new ParallelCommandGroup(startMotor(), startServos()))
+            .setEnd(() -> CommandScheduler.getInstance().schedule(
+                new ParallelCommandGroup(stopMotor(), stopServos())
+            ));
     }
 
     @Override

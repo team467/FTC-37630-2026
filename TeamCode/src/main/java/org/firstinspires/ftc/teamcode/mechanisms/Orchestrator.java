@@ -2,10 +2,15 @@ package org.firstinspires.ftc.teamcode.mechanisms;
 
 import static org.firstinspires.ftc.teamcode.mechanisms.shooter.ShooterConstants.TARGET_RPM;
 
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.button.Button;
+import com.seattlesolvers.solverslib.command.button.Trigger;
+import com.seattlesolvers.solverslib.gamepad.GamepadEx;
+import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
+import org.firstinspires.ftc.teamcode.mechanisms.Turret.Turret;
 import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
@@ -13,134 +18,89 @@ import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
 
 @TeleOp(name = "Orchestrator")
-public class Orchestrator extends OpMode {
+public class Orchestrator extends CommandOpMode {
 
-    private final Drive drive = new Drive();
-    private Indexer indexer;
+    private static final double RPM_TOLERANCE = TARGET_RPM * 0.15;
+    private static final double AIM_TOLERANCE_DEGREES = 3;
+    private static final double TAG_TIMEOUT_SECONDS = 0.5;
+
+    private Drive drive;
+    private Turret turret;
     private Shooter shooter;
-
     private Vision vision;
-    private Intake intake;
 
-    private boolean intakeOn = false;
-    private boolean lastIntakeOn = false;
-    private boolean lastA = false;
-
-    private boolean shooterOn = false;
-    private boolean lastRightBumper = false;
-
-    private boolean indexerRunning = false;
+    private final ElapsedTime timeSinceTag = new ElapsedTime();
+    private double turretTarget = 0;
 
     @Override
-    public void init() {
+    public void initialize() {
+        drive = new Drive();
         drive.init(hardwareMap, telemetry);
-        indexer = new Indexer(hardwareMap, telemetry);
-        shooter = new Shooter(hardwareMap, telemetry);
 
-        intake = new Intake(hardwareMap, telemetry);
+        turret = new Turret();
+        turret.init(hardwareMap);
+
+        shooter = new Shooter(hardwareMap, telemetry);
+        Intake intake = new Intake(hardwareMap, telemetry);
+        Indexer indexer = new Indexer(hardwareMap, telemetry);
         vision = new Vision(hardwareMap, drive::setPose);
 
-        telemetry.addLine("SuperOpMode initialized");
-        telemetry.update();
+        GamepadEx driver = new GamepadEx(gamepad1);
+
+        drive.setDefaultCommand(drive.driveFieldRelative(
+                () -> gamepad1.left_stick_y,
+                () -> -gamepad1.left_stick_x,
+                () -> gamepad1.right_stick_x
+        ));
+
+        turret.setDefaultCommand(turret.moveToAngle(() -> turretTarget));
+
+        // Both need the intake, so run in order
+        driver.getGamepadButton(GamepadKeys.Button.A)
+                .toggleWhenPressed(
+                        intake.startMotor().withTimeout(50).andThen(intake.startServos()),
+                        intake.stopMotor().withTimeout(50).andThen(intake.stopServos())
+                );
+
+        Button shootButton = driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER);
+        shootButton
+                .whenPressed(shooter.shootAtRPM(TARGET_RPM))
+                .whenReleased(shooter.stop());
+
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+                .or(shootButton.and(new Trigger(this::isReadyToShoot)))
+                .whenActive(indexer.forward())
+                .whenInactive(indexer.stop());
     }
 
     @Override
-    public void loop() {
-
+    public void run() {
         vision.update();
+        updateTurretTarget();
+        super.run();
 
-        // Field-centric driving
-        drive.driveFieldRelative(
-                gamepad1.left_stick_y,
-                -gamepad1.left_stick_x,
-                gamepad1.right_stick_x
-        );
-
-        // Intake toggle (press detection)
-        if (gamepad1.a && !lastA) {
-            intakeOn = !intakeOn;
-        }
-
-        lastA = gamepad1.a;
-
-        if (intakeOn != lastIntakeOn) {
-            if (intakeOn) {
-                intake.startMotor().schedule();
-                intake.startServos().schedule();
-            } else {
-                intake.stopMotor().schedule();
-                intake.stopServos().schedule();
-            }
-            lastIntakeOn = intakeOn;
-        }
-
-        // Shooter toggle (press detection)
-        if (gamepad1.right_bumper && !lastRightBumper) {
-            shooterOn = !shooterOn;
-
-            if (shooterOn) {
-                shooter.shootAtRPM(TARGET_RPM).schedule();
-            } else {
-                shooter.stop().schedule();
-            }
-        }
-
-        lastRightBumper = gamepad1.right_bumper;
-
-        // Shooter readiness
-        boolean shooterReady =
-                shooterOn &&
-                        shooter.isAtTargetVelocity();
-
-        // Indexer: manual control OR automatic feeding
-        boolean indexerOn = gamepad1.left_bumper || shooterReady;
-
-        // Only ONE indexer command per loop
-        if (indexerOn != indexerRunning) {
-            (indexerOn ? indexer.forward() : indexer.stop()).schedule();
-            indexerRunning = indexerOn;
-        }
-
-        CommandScheduler.getInstance().run();
-
-        // Telemetry
-        telemetry.addData("Drive Mode", "FIELD CENTRIC");
-
-        telemetry.addData(
-                "Heading",
-                "%.1f degrees",
-                drive.getHeadingDegrees()
-        );
-
-        telemetry.addData("Intake", intakeOn ? "ON" : "OFF");
-        telemetry.addData("Shooter", shooterOn ? "ON" : "OFF");
-        telemetry.addData("Shooter Ready", shooterReady);
-        telemetry.addData("Indexer", indexerOn ? "ON" : "OFF");
-
-        telemetry.addData("Shooter At Target", shooter.isAtTargetVelocity());
-
-        telemetry.addData("Pose", drive.getPose());
-        telemetry.addData("AprilTag Distance", vision.getHiveDistance());
-        telemetry.addData("AprilTag Angle", vision.getHiveAngle());
-
+        telemetry.addData("Heading", drive.getHeadingDegrees());
+        telemetry.addData("Ready To Shoot", isReadyToShoot());
         telemetry.update();
     }
 
     @Override
-    public void stop() {
-        drive.stop();
-
-        intake.stopMotor().schedule();
-        intake.stopServos().schedule();
-
-        indexer.stop().schedule();
-        shooter.stop().schedule();
-
-        CommandScheduler.getInstance().run();
-        CommandScheduler.getInstance().cancelAll();
-
+    public void end() {
         if (vision != null) {
             vision.close();
         }
+    }
+
+    private void updateTurretTarget() {
+        if (vision.getHiveDistance() > 0) {
+            turretTarget = turret.getCurrentAngleRadians() + Math.toRadians(vision.getHiveAngle());
+            timeSinceTag.reset();
+        }
+    }
+
+    private boolean isReadyToShoot() {
+        return timeSinceTag.seconds() < TAG_TIMEOUT_SECONDS
+                && turret.isAtTarget(AIM_TOLERANCE_DEGREES)
+                && Math.abs(Math.abs(shooter.getRPM()) - TARGET_RPM) <= RPM_TOLERANCE;
     }
 }

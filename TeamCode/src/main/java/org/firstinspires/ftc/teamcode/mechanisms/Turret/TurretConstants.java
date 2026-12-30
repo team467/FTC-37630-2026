@@ -8,6 +8,7 @@ public class TurretConstants {
     public static final double kD = 0.05;
     public static final double kF_chassis = 0.15;
 
+    public static final double VELOCITY_TOLERANCE = 75;
     public static final double GEAR_RATIO = 19.2;
 
     // Inches from the center of the field

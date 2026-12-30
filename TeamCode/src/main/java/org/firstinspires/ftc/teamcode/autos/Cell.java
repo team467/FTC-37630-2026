@@ -14,6 +14,10 @@ public enum Cell {
 
     Cell(double x, double y) { this.x = x; this.y = y; }
 
+    public double x() { return this.x; }
+
+    public double y() { return this.y; }
+
     public Cell alliance(byte alliance) {
         if (alliance == 0) {
             if (this == AUDIENCE_SIDE_BLUE) { return AUDIENCE_SIDE_RED; }

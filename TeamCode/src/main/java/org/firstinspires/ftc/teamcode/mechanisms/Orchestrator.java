@@ -55,12 +55,12 @@ public class Orchestrator extends CommandOpMode {
 
         turret.setDefaultCommand(turret.moveToAngle(() -> turretTarget));
 
-        // Both need the intake, so run in order
         driver.getGamepadButton(GamepadKeys.Button.A)
-                .toggleWhenPressed(
-                        intake.startMotor().withTimeout(50).andThen(intake.startServos()),
-                        intake.stopMotor().withTimeout(50).andThen(intake.stopServos())
-                );
+                .toggleWhenPressed(intake.intake());
+
+        driver.getGamepadButton(GamepadKeys.Button.B)
+                .whenPressed(intake.flowerIntake(true))
+                .whenReleased(intake.flowerIntake(false));
 
         Button shootButton = driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER);
         shootButton

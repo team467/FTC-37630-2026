@@ -16,7 +16,7 @@ public class IntakeOpMode extends CommandOpMode {
         GamepadEx driverOp = new GamepadEx(gamepad1);
 
         // Hold A to run the intake motor
-        driverOp.getGamepadButton(GamepadKeys.Button.A).whenPressed(intake.intake());
+        driverOp.getGamepadButton(GamepadKeys.Button.A).toggleWhenPressed(intake.intake(), intake.stopMotor());
 
         // Hold B for the flower intake
         driverOp.getGamepadButton(GamepadKeys.Button.B)

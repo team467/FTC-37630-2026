@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
@@ -8,6 +7,8 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
+import java.util.function.Supplier;
 import java.util.function.DoubleSupplier;
 
 public class Turret extends SubsystemBase{
@@ -55,6 +56,19 @@ public class Turret extends SubsystemBase{
             shoot(distance);
         });
     }
+
+    public Command shoot(
+        Supplier<Double> robotX, Supplier<Double> robotY,
+        Supplier<Double> hiveX, Supplier<Double> hiveY
+    ) { return run(() -> {
+        double angle = Math.atan2(hiveY.get() - robotY.get(), hiveX.get() - robotX.get());
+        moveToAngle(angle);
+
+        double distance = Math.sqrt(
+                Math.pow(robotX.get() - hiveX.get(), 2) + Math.pow(robotY.get() - hiveY.get(), 2)
+        );
+        shoot(distance);
+    });}
 
     private void shoot(double distance) {
         double rpm = distance;

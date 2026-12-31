@@ -13,23 +13,6 @@ public class TurretOpMode extends CommandOpMode {
     private Drive drive;
     private Turret turret;
 
-    private MotorEx turretMotor;
-    PIDFController positionPIDF = new PIDFController(0.1, 0, 0, 0);
-    private static final double TICKS_PER_REV = 312;
-    private static final double TURRET_GEAR_RATIO = 4.1;
-
-    public double getCurrentAngleRadians() {
-        return turretMotor.getCurrentPosition() / TICKS_PER_RADIAN;
-    }
-
-    private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
-
-    public void moveToAngle(double angle) {
-        double currentAngle = getCurrentAngleRadians();
-        double power = positionPIDF.calculate(getCurrentAngleRadians(), angle);
-        turretMotor.set(Range.clip(power, -1.0, 1.0));
-    }
-
     @Override
     public void initialize() {
         super.init();

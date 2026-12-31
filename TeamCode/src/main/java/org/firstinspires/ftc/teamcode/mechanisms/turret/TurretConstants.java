@@ -10,5 +10,6 @@ public class TurretConstants {
 
     public static final double TICKS_PER_REV = 312;
     public static final double TURRET_GEAR_RATIO = 4.1;
-    private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
+    public static final double TURRET_ANGLE_LIMIT = Math.toRadians(135.0);
+    static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
 }

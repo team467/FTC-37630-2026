@@ -15,8 +15,6 @@ import static org.firstinspires.ftc.teamcode.mechanisms.turret.TurretConstants.*
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
-import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
-
 public class Turret extends SubsystemBase {
 
     private Supplier<Pose2d> getPose;
@@ -43,15 +41,24 @@ public class Turret extends SubsystemBase {
     }
     public Command moveToAngle(DoubleSupplier angle) {
         return run(() -> {
-            targetAngleRad = angleWrap(angle.getAsDouble());
-            double power = positionPIDF.calculate(targetAngleRad, getPose.get().getHeading());
+            double target = angle.getAsDouble();
+            if (!Double.isFinite(target)) {
+                turretMotor.set(0);
+                return;
+            }
+            targetAngleRad = constrainAngle(angleWrap(target));
+            double power = positionPIDF.calculate(targetAngleRad, getTurretAngle());
             turretMotor.set(power);
         });
     }
 
     public boolean isAtTarget(double toleranceRadians) {
-        double error = Math.abs(angleWrap(targetAngleRad - getPose.get().getHeading()));
+        double error = Math.abs(angleWrap(targetAngleRad - getTurretAngle()));
         return error <= Math.toRadians(toleranceRadians);
+    }
+
+    private double getTurretAngle() {
+        return turretMotor.getCurrentPosition() / TICKS_PER_RADIAN;
     }
 
     public double getAngleToHive() {
@@ -89,10 +96,15 @@ public class Turret extends SubsystemBase {
     }
 
     private double angleWrap(double angle) {
-        while (angle > Math.PI)
-            angle -= (4.0 / 3) * Math.PI;
-        while (angle < -Math.PI)
-            angle += (4.0 / 3) * Math.PI;
+        angle %= (2.0 * Math.PI);
+        if (angle > Math.PI)
+            angle -= 2.0 * Math.PI;
+        else if (angle < -Math.PI)
+            angle += 2.0 * Math.PI;
         return angle;
+    }
+
+    private double constrainAngle(double angle) {
+        return Range.clip(angle, -TURRET_ANGLE_LIMIT, TURRET_ANGLE_LIMIT);
     }
 }

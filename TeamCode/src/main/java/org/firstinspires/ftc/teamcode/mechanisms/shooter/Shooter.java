@@ -63,12 +63,15 @@ public class Shooter extends SubsystemBase {
     }
 
     public Command shootAtHive() {
-        return shootAtRPM(
-                distanceToRPM(
-                        Math.sqrt(
-                                Math.pow(drive.getPose().getX() - getHivePosition().x, 2) +
-                                        Math.pow(drive.getPose().getY() - getHivePosition().z, 2) +
-                                        Math.pow(turretHeight - getHivePosition().y, 2))));
+        return run(() -> {
+            double distance = Math.sqrt(
+                    Math.pow(drive.getPose().getX() - getHivePosition().x, 2) +
+                            Math.pow(drive.getPose().getY() - getHivePosition().z, 2) +
+                            Math.pow(turretHeight - getHivePosition().y, 2));
+            double rpm = distanceToRPM(distance);
+            targetVelocityTPS = rpm * shooterMotor.getCPR() / 60.0;
+            shooterMotor.setVelocity(targetVelocityTPS);
+        });
     }
 
     @Override

@@ -3,8 +3,6 @@ package org.firstinspires.ftc.teamcode.mechanisms.intake;
 import static org.firstinspires.ftc.teamcode.mechanisms.intake.IntakeConstants.MOTOR_POWER;
 import static org.firstinspires.ftc.teamcode.mechanisms.intake.IntakeConstants.ON_POS;
 import static org.firstinspires.ftc.teamcode.mechanisms.intake.IntakeConstants.OFF_POS;
-import static org.firstinspires.ftc.teamcode.mechanisms.intake.IntakeConstants.SERVO_RANGE_DEGREES;
-
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
@@ -26,7 +24,7 @@ public class Intake extends SubsystemBase {
         intakeMotor = new Motor(hardwareMap, IntakeConstants.MOTOR_NAME);
         intakeMotor.setRunMode(Motor.RunMode.RawPower);
 
-        flowerServo = new ServoEx(hardwareMap, IntakeConstants.FLOWER_SERVO_NAME, SERVO_RANGE_DEGREES);
+        flowerServo = new ServoEx(hardwareMap, IntakeConstants.FLOWER_SERVO_NAME, IntakeConstants.SERVO_RANGE);
     }
 
     public Command intake() {

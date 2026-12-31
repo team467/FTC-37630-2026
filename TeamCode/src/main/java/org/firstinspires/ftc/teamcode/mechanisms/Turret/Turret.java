@@ -61,22 +61,17 @@ public class Turret extends SubsystemBase {
     });}
 
     public Command shoot(
-        double robotX, double robotY,
-        Supplier<Double> hiveX, Supplier<Double> hiveY
+            Supplier<Double> robotX, Supplier<Double> robotY,
+            Supplier<Double> hiveX, Supplier<Double> hiveY
     ) { return run(() -> {
-        moveToAngle(Math.atan2(hiveY.get() - robotY, hiveX.get() - robotX));
+        double angle = Math.atan2(hiveY.get() - robotY.get(), hiveX.get() - robotX.get());
+        moveToAngle(angle);
 
-        shoot(Math.sqrt(Math.pow(robotX - hiveX.get(), 2) + Math.pow(robotY - hiveY.get(), 2)));
+        double distance = Math.sqrt(
+                Math.pow(robotX.get() - hiveX.get(), 2) + Math.pow(robotY.get() - hiveY.get(), 2)
+        );
+        shoot(distance);
     });}
-
-    public Command shoot(Supplier<Pose> robotPose, double hiveX, Supplier<Double> hiveY) {
-        return run(() -> {
-            Pose robot = robotPose.get();
-            double y = hiveY.get();
-            moveToAngle(autoAim(robot.x(), robot.y(), robot.heading(), hiveX, y));
-            shoot(Math.hypot(hiveX - robot.x(), y - robot.y()));
-        });
-    }
 
     private void shoot(double distance) { double rpm = distance; setVelocityRPM(rpm); }
 

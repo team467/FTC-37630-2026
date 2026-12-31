@@ -37,7 +37,6 @@ public abstract class SimpleAuto extends CommandOpMode {
     private Turret turret;
     private Shooter shooter;
     private Pose shootPose;
-    private boolean shooting = false;
     private boolean parking = false;
 
     protected abstract boolean isRed();
@@ -62,12 +61,8 @@ public abstract class SimpleAuto extends CommandOpMode {
         schedule(
             new SequentialCommandGroup(
                 new FollowPathCommand(follower, shootPath()),
-                new InstantCommand(() -> shooting = true),
                 new WaitCommand(4 * AutosConstants.SHOOT_MS),
-                new InstantCommand(() -> {
-                    shooting = false;
-                    parking = true;
-                }),
+                new InstantCommand(() -> { parking = true; }),
                 new FollowPathCommand(follower, parkPath())
             ),
             new RunCommand(this::aimAndSpinUp, turret),
@@ -101,8 +96,7 @@ public abstract class SimpleAuto extends CommandOpMode {
 
     private boolean canShoot() {
         Pose robot = follower.pose();
-        return shooting
-                && atSpeed()
+        return atSpeed()
                 && turret.isAtTarget(AIM_TOLERANCE_DEGREES)
                 && turret.canSee(isRed() ? RED_CELL : BLUE_CELL,
                         robot.x(), robot.y(), robot.heading());

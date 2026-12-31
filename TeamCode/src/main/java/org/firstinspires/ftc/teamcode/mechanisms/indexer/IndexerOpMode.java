@@ -18,7 +18,7 @@ public class IndexerOpMode extends CommandOpMode {
 
         driverOp.getGamepadButton(GamepadKeys.Button.X)
                 .whenPressed(indexer.forward())
-                .whenReleased(indexer.stop());
+                .whenReleased(indexer.stop()); // TODO: Make a toggle instead of whenPressed/whenReleased
     }
 
     @Override

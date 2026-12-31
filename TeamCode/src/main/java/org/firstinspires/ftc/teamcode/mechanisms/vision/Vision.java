@@ -29,8 +29,7 @@ public final class Vision extends SubsystemBase implements AutoCloseable {
 
     private static final long DETECTION_TIMEOUT_NANOS = 8_000_000L;
 
-    private static final double POSE_SET_MAX_RANGE_INCHES =
-            DistanceUnit.INCH.fromMeters(2.0);
+    private static final double POSE_SET_MAX_RANGE_INCHES = DistanceUnit.INCH.fromMeters(2.0);
 
     private static final double FIELD_LENGTH_INCHES = 144.0;
     private static final double FIELD_WIDTH_INCHES = 144.0;
@@ -67,23 +66,19 @@ public final class Vision extends SubsystemBase implements AutoCloseable {
                 CAMERA_X,
                 CAMERA_Y,
                 CAMERA_Z,
-                0
-        );
+                0);
 
-        YawPitchRollAngles cameraOrientation =
-                new YawPitchRollAngles(
-                        AngleUnit.DEGREES,
-                        CAMERA_YAW,
-                        CAMERA_PITCH,
-                        CAMERA_ROLL,
-                        0
-                );
+        YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(
+                AngleUnit.DEGREES,
+                CAMERA_YAW,
+                CAMERA_PITCH,
+                CAMERA_ROLL,
+                0);
 
         processor = new AprilTagProcessor.Builder()
                 .setOutputUnits(
                         DistanceUnit.INCH,
-                        AngleUnit.DEGREES
-                )
+                        AngleUnit.DEGREES)
                 .setCameraPose(cameraPosition, cameraOrientation)
                 .build();
 
@@ -91,9 +86,7 @@ public final class Vision extends SubsystemBase implements AutoCloseable {
                 .setCamera(
                         hardwareMap.get(
                                 WebcamName.class,
-                                CAMERA_NAME
-                        )
-                )
+                                CAMERA_NAME))
                 .setCameraResolution(new Size(640, 480))
                 .enableLiveView(true)
                 .addProcessor(processor)
@@ -102,8 +95,7 @@ public final class Vision extends SubsystemBase implements AutoCloseable {
 
     @Override
     public void periodic() {
-        List<AprilTagDetection> detections =
-                processor.getFreshDetections();
+        List<AprilTagDetection> detections = processor.getFreshDetections();
 
         if (detections == null) {
             return;
@@ -181,14 +173,12 @@ public final class Vision extends SubsystemBase implements AutoCloseable {
         double stdDevFactor = Math.pow(rangeInches, 2.0);
         return Math.max(
                 LINEAR_STDDEV_BASELINE * stdDevFactor,
-                ANGULAR_STDDEV_BASELINE * stdDevFactor
-        );
+                ANGULAR_STDDEV_BASELINE * stdDevFactor);
     }
 
     public AprilTagDetection getBestDetection() {
         if (lastDetection != null &&
-                System.nanoTime() - lastDetectionNanos
-                        <= DETECTION_TIMEOUT_NANOS) {
+                System.nanoTime() - lastDetectionNanos <= DETECTION_TIMEOUT_NANOS) {
             return lastDetection;
         }
 

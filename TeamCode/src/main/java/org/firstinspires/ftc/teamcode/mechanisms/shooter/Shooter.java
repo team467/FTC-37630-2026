@@ -18,7 +18,7 @@ public class Shooter extends SubsystemBase {
     private final double turretHeight = 10.90339;
 
     // Target speed in ticks per second (0 means stopped)
-    private double targetVelocity = 0;
+    private double targetVelocityTPS = 0;
 
     private static final double VELOCITY_TOLERANCE = 20;
 
@@ -33,14 +33,14 @@ public class Shooter extends SubsystemBase {
 
     public Command shootAtRPM(double rpm) {
         return run(() -> {
-            targetVelocity = rpm * shooterMotor.getCPR() / 60.0;
-            shooterMotor.setVelocity(targetVelocity);
+            targetVelocityTPS = rpm * shooterMotor.getCPR() / 60.0;
+            shooterMotor.setVelocity(targetVelocityTPS);
         });
     }
 
     public Command stop() {
         return run(() -> {
-            targetVelocity = 0;
+            targetVelocityTPS = 0;
             shooterMotor.stopMotor();
         });
     }
@@ -50,10 +50,11 @@ public class Shooter extends SubsystemBase {
     }
 
     public boolean isAtTargetVelocity() {
-        if (targetVelocity == 0) {
+        if (targetVelocityTPS == 0) {
             return false;
         }
-        double error = Math.abs(shooterMotor.getVelocity()) - targetVelocity;
+
+        double error = Math.abs(shooterMotor.getVelocity()) - targetVelocityTPS;
         return Math.abs(error) <= VELOCITY_TOLERANCE;
     }
 
@@ -75,7 +76,7 @@ public class Shooter extends SubsystemBase {
         double ticksPerRev = shooterMotor.getCPR();
 
         telemetry.addData("Shooter RPM", getRPM());
-        telemetry.addData("Shooter Target RPM", targetVelocity / ticksPerRev * 60.0);
+        telemetry.addData("Shooter Target RPM", targetVelocityTPS / ticksPerRev * 60.0);
         telemetry.addData("Shooter At Speed", isAtTargetVelocity());
     }
 }

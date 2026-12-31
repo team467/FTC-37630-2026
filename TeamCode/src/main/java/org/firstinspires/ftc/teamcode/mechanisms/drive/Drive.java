@@ -30,10 +30,9 @@ public class Drive extends SubsystemBase {
     private Motor backRightMotor;
     private Telemetry telemetry;
 
-    public Drive() {}
-
     public void init(HardwareMap hardwareMap, Telemetry telemetry) {
         this.telemetry = telemetry;
+
         frontLeftMotor = new Motor(hardwareMap, "frontLeftMotor");
         frontRightMotor = new Motor(hardwareMap, "frontRightMotor");
         backLeftMotor = new Motor(hardwareMap, "backLeftMotor");
@@ -52,29 +51,26 @@ public class Drive extends SubsystemBase {
         backRightMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 
         mecanumDrive = new MecanumDrive(
-            frontLeftMotor,
-            frontRightMotor,
-            backLeftMotor,
-            backRightMotor
-        );
+                frontLeftMotor,
+                frontRightMotor,
+                backLeftMotor,
+                backRightMotor);
 
         pinpoint = hardwareMap.get(
-            GoBildaPinpointDriver.class,
-            "pinpoint"
-        );
+                GoBildaPinpointDriver.class,
+                "pinpoint");
 
         pinpoint.setOffsets(DriveConstants.X_OFFSET, DriveConstants.Y_OFFSET, DistanceUnit.MM);
         pinpoint.setEncoderResolution(DriveConstants.POD_TYPE);
 
         pinpoint.setEncoderDirections(
-            GoBildaPinpointDriver.EncoderDirection.FORWARD,
-            GoBildaPinpointDriver.EncoderDirection.FORWARD
-        );
+                GoBildaPinpointDriver.EncoderDirection.FORWARD,
+                GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
         pinpoint.resetPosAndIMU();
     }
 
-    public void setDrivePID(double kP, double kI, double kD) {
+    private void setDrivePID(double kP, double kI, double kD) {
         frontLeftMotor.setVeloCoefficients(kP, kI, kD);
         frontRightMotor.setVeloCoefficients(kP, kI, kD);
         backLeftMotor.setVeloCoefficients(kP, kI, kD);
@@ -84,20 +80,17 @@ public class Drive extends SubsystemBase {
     public Command driveFieldRelative(
             DoubleSupplier forward,
             DoubleSupplier strafe,
-            DoubleSupplier rotate
-    ) {
+            DoubleSupplier rotate) {
         return runEnd(
-            () -> {
-                pinpoint.update();
-                mecanumDrive.driveFieldCentric(
-                    strafe.getAsDouble() * DRIVE_SPEED,
-                    forward.getAsDouble() * DRIVE_SPEED,
-                    rotate.getAsDouble() * TURN_SPEED,
-                    getHeadingDegrees()
-                );
-            },
-            () -> mecanumDrive.stop()
-        );
+                () -> {
+                    pinpoint.update();
+                    mecanumDrive.driveFieldCentric(
+                            strafe.getAsDouble() * DRIVE_SPEED,
+                            forward.getAsDouble() * DRIVE_SPEED,
+                            rotate.getAsDouble() * TURN_SPEED,
+                            getHeadingDegrees());
+                },
+                () -> mecanumDrive.stop());
     }
 
     public int getDeviceID() {
@@ -106,14 +99,12 @@ public class Drive extends SubsystemBase {
 
     public void setPose(double x, double y, double headingRadians) {
         pinpoint.setPosition(
-            new Pose2D(
-                DistanceUnit.INCH,
-                x,
-                y,
-                AngleUnit.RADIANS,
-                headingRadians
-            )
-        );
+                new Pose2D(
+                        DistanceUnit.INCH,
+                        x,
+                        y,
+                        AngleUnit.RADIANS,
+                        headingRadians));
     }
 
     public double getHeadingDegrees() {
@@ -123,13 +114,12 @@ public class Drive extends SubsystemBase {
     public double getHeadingRadians() {
         return pinpoint.getPosition().getHeading(AngleUnit.RADIANS);
     }
-    
+
     public Pose2d getPose() {
         return new Pose2d(
-            pinpoint.getPosition().getX(DistanceUnit.INCH),
-            pinpoint.getPosition().getY(DistanceUnit.INCH),
-            new Rotation2d(getHeadingRadians())
-        );
+                pinpoint.getPosition().getX(DistanceUnit.INCH),
+                pinpoint.getPosition().getY(DistanceUnit.INCH),
+                new Rotation2d(getHeadingRadians()));
     }
 
     public String getStatus() {

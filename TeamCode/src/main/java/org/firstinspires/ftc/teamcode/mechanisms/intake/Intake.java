@@ -1,9 +1,9 @@
 package org.firstinspires.ftc.teamcode.mechanisms.intake;
 
-import static org.firstinspires.ftc.teamcode.mechanisms.intake.IntakeConstants.motorPower;
+import static org.firstinspires.ftc.teamcode.mechanisms.intake.IntakeConstants.MOTOR_POWER;
 import static org.firstinspires.ftc.teamcode.mechanisms.intake.IntakeConstants.ON_POS;
 import static org.firstinspires.ftc.teamcode.mechanisms.intake.IntakeConstants.OFF_POS;
-import static org.firstinspires.ftc.teamcode.mechanisms.intake.IntakeConstants.SERVO_RANGE;
+import static org.firstinspires.ftc.teamcode.mechanisms.intake.IntakeConstants.SERVO_RANGE_DEGREES;
 
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
@@ -20,20 +20,17 @@ public class Intake extends SubsystemBase {
     private ServoEx flowerServo;
     private Telemetry telemetry;
 
-    private void init(HardwareMap hardwareMap) {
-        intakeMotor = new Motor(hardwareMap, IntakeConstants.motorName);
-        intakeMotor.setRunMode(Motor.RunMode.RawPower);
-        flowerServo = new ServoEx(hardwareMap, IntakeConstants.flowerIntakeServoName, SERVO_RANGE);
-    }
-
-    public Intake(HardwareMap hardwareMap) { init(hardwareMap); }
     public Intake(HardwareMap hardwareMap, Telemetry telemetry) {
         this.telemetry = telemetry;
-        init(hardwareMap);
+
+        intakeMotor = new Motor(hardwareMap, IntakeConstants.MOTOR_NAME);
+        intakeMotor.setRunMode(Motor.RunMode.RawPower);
+
+        flowerServo = new ServoEx(hardwareMap, IntakeConstants.FLOWER_SERVO_NAME, SERVO_RANGE_DEGREES);
     }
 
     public Command intake() {
-        return runEnd(() -> intakeMotor.set(motorPower), () -> intakeMotor.stopMotor());
+        return runEnd(() -> intakeMotor.set(MOTOR_POWER), () -> intakeMotor.stopMotor());
     }
 
     public Command stopMotor() {
@@ -45,8 +42,10 @@ public class Intake extends SubsystemBase {
     }
 
     @Override
-    public void periodic() { if (telemetry != null) {
-        telemetry.addData("Intake Motor Power", intakeMotor.get());
-        telemetry.addData("Flower Intake Servo Position", flowerServo.get());
-    } }
+    public void periodic() {
+        if (telemetry != null) {
+            telemetry.addData("Intake Motor Power", intakeMotor.get());
+            telemetry.addData("Flower Intake Servo Position", flowerServo.get());
+        }
+    }
 }

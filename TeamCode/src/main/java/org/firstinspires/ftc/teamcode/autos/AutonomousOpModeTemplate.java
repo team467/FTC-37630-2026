@@ -98,7 +98,7 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
     }
 
     @Override
-    public void preRun() { follower.setPose(startPose); }
+    public void initialize_loop() { follower.setPose(startPose); }
 
     @Override
     public void run() {

@@ -16,11 +16,11 @@ import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Turret.Turret;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
+import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
+import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public abstract class SimpleAuto extends CommandOpMode {
-    private static final long EMPTY_ROBOT_MS = 5000;
-    // tune this
     private static final double SHOOT_RPM = 3000;
     private static final double RPM_TOLERANCE = 300;
 
@@ -32,8 +32,10 @@ public abstract class SimpleAuto extends CommandOpMode {
     private static final double BLUE_CELL_Y = 90.2;
 
     private Follower follower;
+    private Intake intake;
     private Indexer indexer;
     private Turret turret;
+    private Shooter shooter;
     private Pose shootPose;
     private boolean shooting = false;
     private boolean parking = false;
@@ -46,34 +48,33 @@ public abstract class SimpleAuto extends CommandOpMode {
     @Override
     public void initialize() {
         follower = Constants.create(hardwareMap);
-        follower.setPose(startPose());
         shootPose = shootPath().endPose();
-
+        intake = new Intake(hardwareMap, telemetry);
         indexer = new Indexer(hardwareMap, telemetry);
         turret = new Turret();
+        shooter = new Shooter(hardwareMap, telemetry);
         turret.init(hardwareMap);
 
         new Trigger(this::canShoot)
-                .whenActive(indexer.forward())
-                .whenInactive(indexer.stop());
+            .whenActive(indexer.forward())
+            .whenInactive(indexer.stop());
 
         schedule(
-                new SequentialCommandGroup(
-                        new FollowPathCommand(follower, shootPath()),
-                        new InstantCommand(() -> shooting = true),
-                        new WaitCommand(EMPTY_ROBOT_MS),
-                        new InstantCommand(() -> {
-                            shooting = false;
-                            parking = true;
-                        }),
-                        new FollowPathCommand(follower, parkPath())
-                ),
-                new RunCommand(this::aimAndSpinUp, turret),
-                new RunCommand(this::showTelemetry)
+            new SequentialCommandGroup(
+                new FollowPathCommand(follower, shootPath()),
+                new InstantCommand(() -> shooting = true),
+                new WaitCommand(4 * AutosConstants.SHOOT_MS),
+                new InstantCommand(() -> {
+                    shooting = false;
+                    parking = true;
+                }),
+                new FollowPathCommand(follower, parkPath())
+            ),
+            new RunCommand(this::aimAndSpinUp, turret),
+            new RunCommand(this::showTelemetry)
         );
     }
 
-    // pinpoint might still be calibrating
     @Override
     public void initialize_loop() {
         follower.setPose(startPose());
@@ -109,9 +110,9 @@ public abstract class SimpleAuto extends CommandOpMode {
 
     protected static Interpolator turnWhileParking(Pose from, Pose to) {
         return Interpolator.piecewise()
-                .until(0.15, Interpolator.constant(from))
-                .until(0.80, Interpolator.linear(from, to))
-                .until(1, Interpolator.constant(to));
+            .until(0.15, Interpolator.constant(from))
+            .until(0.80, Interpolator.linear(from, to))
+            .until(1, Interpolator.constant(to));
     }
 
     private void showTelemetry() {

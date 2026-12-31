@@ -77,7 +77,7 @@ public class ShooterOpMode extends CommandOpMode {
 
         super.run();
             if (gamepad1.dpad_down) {
-                shoot(20);
+                shoot(2200);
             } else if (gamepad1.dpad_up) {
                 shoot(-20);
             } else {

@@ -30,6 +30,8 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
     protected Pose startPose;
     protected Function<Follower, SequentialCommandGroup> route;
 
+    private boolean ending = false;
+    
     Cell targetCell;
     private Supplier<Double> targetXSupplier;
     private Supplier<Double> targetYSupplier;
@@ -101,7 +103,10 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
     @Override
     public void run() {
         follower.update();
-        if (main.isFinished()) { schedule(indexer.stop()); }
+        if (main.isFinished() && !ending) {
+            schedule(indexer.stop());
+            ending = true;
+        }
         super.run();
     }
 }

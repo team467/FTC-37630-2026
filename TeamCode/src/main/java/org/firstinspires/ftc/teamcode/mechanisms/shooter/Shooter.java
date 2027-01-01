@@ -20,7 +20,7 @@ public class Shooter extends SubsystemBase {
     // Target speed in ticks per second (0 means stopped)
     private double targetVelocityTPS = 0;
 
-    private static final double VELOCITY_TOLERANCE = 20;
+    private static final double VELOCITY_TOLERANCE = 1;
 
     public Shooter(HardwareMap hardwareMap, Telemetry telemetry, Drive drive) {
         this.telemetry = telemetry;
@@ -45,8 +45,12 @@ public class Shooter extends SubsystemBase {
         });
     }
 
+    private double tpsToRPM(double tps) {
+        return tps / shooterMotor.getCPR() * 60.0;
+    }
+
     public double getRPM() {
-        return shooterMotor.getVelocity() / shooterMotor.getCPR() * 60.0;
+        return tpsToRPM(shooterMotor.getVelocity());
     }
 
     public boolean isAtTargetVelocity() {
@@ -54,8 +58,8 @@ public class Shooter extends SubsystemBase {
             return false;
         }
 
-        double error = Math.abs(shooterMotor.getVelocity()) - targetVelocityTPS;
-        return Math.abs(error) <= VELOCITY_TOLERANCE;
+        double error = shooterMotor.getVelocity() - targetVelocityTPS;
+        return Math.abs(tpsToRPM(error)) <= VELOCITY_TOLERANCE;
     }
 
     double distanceToRPM(double distance) {

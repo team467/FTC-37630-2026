@@ -20,11 +20,11 @@ import com.pedropathing.paths.Path;
 
 public class EvinV3OpMode_routePiece {
     private static Command routePiece(
-        AutonomousOpModeTemplate opMode, Follower follower, byte cell,
+        AutonomousOpModeTemplate opMode, Follower follower, Cell cell,
         long intakeMS, List<Supplier<Path>> paths
     ) {
         return new SequentialCommandGroup(
-            opMode.aim(cell),
+            cell.aim(opMode),
             new ParallelCommandGroup(
                 new SequentialCommandGroup(
                     new FollowPathCommand(follower, paths.get(0).get()),
@@ -39,32 +39,58 @@ public class EvinV3OpMode_routePiece {
         );
     }
 
+    private static Command flowerRoutePiece(
+        AutonomousOpModeTemplate opMode, Follower follower, Cell cell,
+        long intakeMS, List<Supplier<Path>> paths, double onWait, double offWait
+    ) {
+        return new SequentialCommandGroup(
+            cell.aim(opMode),
+            new ParallelCommandGroup(
+                new SequentialCommandGroup(
+                    new ParallelCommandGroup(
+                        new FollowPathCommand(follower, paths.get(0).get()),
+                        opMode.flowerIntake(true, onWait)
+                    ),
+                    new WaitCommand(intakeMS),
+                    new ParallelCommandGroup(
+                        new FollowPathCommand(follower, paths.get(1).get()),
+                        opMode.flowerIntake(false, offWait)
+                    )
+                ),
+                new SequentialCommandGroup(
+                    new WaitUntilCommand(opMode.canShoot),
+                    new WaitCommand(8 * SHOOT_MS + TIP_MS)
+                )
+            )
+        );
+    }
+
     static Function<Follower, SequentialCommandGroup> opModeRoute(
         byte alliance, AutonomousOpModeTemplate opMode, List<Supplier<Path>> paths
     ) {
         return follower -> new SequentialCommandGroup(
-            opMode.aim((byte) (1 + 2 * alliance)),
+            Cell.AUDIENCE_SIDE_RED.alliance(alliance).aim(opMode),
             new ParallelCommandGroup(
                 new FollowPathCommand(follower, paths.get(0).get()),
                 new WaitCommand(3 * SHOOT_MS + TIP_MS)
             ),
-            routePiece(
-                opMode, follower, (byte) (2 + 2 * alliance),
-                INTAKE_FLOWER_MS, paths.subList(1, 3)
+            flowerRoutePiece(
+                opMode, follower, Cell.SCORING_SIDE_RED.alliance(alliance),
+                INTAKE_FLOWER_MS, paths.subList(1, 3), 0.9, 0.1
+            ),
+            flowerRoutePiece(
+                opMode, follower, Cell.AUDIENCE_SIDE_RED.alliance(alliance),
+                INTAKE_FLOWER_MS, paths.subList(3, 5), 0.9, 0.1
             ),
             routePiece(
-                opMode, follower, (byte) (1 + 2 * alliance),
-                INTAKE_FLOWER_MS, paths.subList(3, 5)
-            ),
-            routePiece(
-                opMode, follower, (byte) (2 + 2 * alliance),
+                opMode, follower, Cell.SCORING_SIDE_RED.alliance(alliance),
                 INTAKE_GARDEN_MS, paths.subList(5, 7)
             ),
             routePiece(
-                opMode, follower, (byte) (1 + 2 * alliance),
+                opMode, follower, Cell.AUDIENCE_SIDE_RED.alliance(alliance),
                 INTAKE_GARDEN_MS, paths.subList(7, 9)
             ),
-            opMode.aim((byte) (2 + 2 * alliance)),
+            Cell.SCORING_SIDE_RED.alliance(alliance).aim(opMode),
             new FollowPathCommand(follower, paths.get(9).get())
         );
     }

@@ -9,9 +9,12 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
+import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
+import com.seattlesolvers.solverslib.geometry.Pose2d;
 import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
-public class Turret extends SubsystemBase{
+public class Turret extends SubsystemBase {
 
     private MotorEx turretMotor;
     PIDFController positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
@@ -22,9 +25,10 @@ public class Turret extends SubsystemBase{
     private static final double CAMERA_OFFSET_X = 0.0;
     private static final double CAMERA_OFFSET_Y = 0.0;
 
-    private static final double TICKS_PER_REV = 312;
+    private static final double TICKS_PER_REV = 537.7;
     private static final double TURRET_GEAR_RATIO = 4.1;
-    private static final double TICKS_PER_RADIAN = (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
+    private static final double TICKS_PER_RADIAN =
+        (TICKS_PER_REV * TURRET_GEAR_RATIO) / (2.0 * Math.PI);
     private static final double kP = 0.8;
     private static final double kD = 0.05;
     private static final double kI = 0;
@@ -57,22 +61,17 @@ public class Turret extends SubsystemBase{
     });}
 
     public Command shoot(
-        double robotX, double robotY,
-        Supplier<Double> hiveX, Supplier<Double> hiveY
+            Supplier<Double> robotX, Supplier<Double> robotY,
+            Supplier<Double> hiveX, Supplier<Double> hiveY
     ) { return run(() -> {
-        moveToAngle(Math.atan2(hiveY.get() - robotY, hiveX.get() - robotX));
+        double angle = Math.atan2(hiveY.get() - robotY.get(), hiveX.get() - robotX.get());
+        moveToAngle(angle);
 
-        shoot(Math.sqrt(Math.pow(robotX - hiveX.get(), 2) + Math.pow(robotY - hiveY.get(), 2)));
+        double distance = Math.sqrt(
+                Math.pow(robotX.get() - hiveX.get(), 2) + Math.pow(robotY.get() - hiveY.get(), 2)
+        );
+        shoot(distance);
     });}
-
-    public Command shoot(Supplier<Pose> robotPose, double hiveX, Supplier<Double> hiveY) {
-        return run(() -> {
-            Pose robot = robotPose.get();
-            double y = hiveY.get();
-            moveToAngle(autoAim(robot.x(), robot.y(), robot.heading(), hiveX, y));
-            shoot(Math.hypot(hiveX - robot.x(), y - robot.y()));
-        });
-    }
 
     private void shoot(double distance) { double rpm = distance; setVelocityRPM(rpm); }
 
@@ -122,29 +121,6 @@ public class Turret extends SubsystemBase{
 
     public double getCurrentAngleRadians() {
         return turretMotor.getCurrentPosition() / TICKS_PER_RADIAN;
-    }
-
-    public boolean canSee(byte cell, Drive drive) {
-        Pose2d pose = drive.getPose();
-        return canSee(cell, pose.getX(), pose.getY(), drive.getHeadingRadians());
-    }
-
-    public boolean canSee(byte cell, double robotX, double robotY, double heading) {
-    /* Checks whether the robot could effectively shoot at a given cell (assuming that the given
-    cell is upwards-facing):
-        1: Audience-side Red Cell
-        2: Scoring-side Red Cell
-        3: Audience-side Blue Cell
-        4: Scoring-side Blue Cell
-    */
-        double x = robotX + 3.137269 * Math.cos(heading);
-        double y = robotY + 3.137269 * Math.sin(heading);
-        if (cell == 2) { y = 141.5 - y; }
-        if (cell == 3) { x = 141.5 - x; }
-        if (cell == 4) { y = 141.5 - y; x = 141.5 - x; }
-        if (x < 49.2) { return (y <= ((23 * x)/191) + (double) (16695/382)); }
-        else if (x <= 66.4) { return (y <= 49.4); }
-        else { return (y <= ((-23 * x)/(191)) + (double) (110063 / 1910)); }
     }
 
     private double angleWrap(double angle) {

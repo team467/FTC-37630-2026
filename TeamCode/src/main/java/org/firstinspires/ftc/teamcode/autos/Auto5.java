@@ -1,8 +1,6 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.autos;
 
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.AIM_TOLERANCE_DEGREES;
-import static org.firstinspires.ftc.teamcode.autos.AutosConstants.FINISH_SCOOP_MS;
-import static org.firstinspires.ftc.teamcode.autos.AutosConstants.FINISH_SHOTS_MS;
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_FLOWER_MS;
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.INTAKE_GARDEN_MS;
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.TIP_MS;
@@ -16,7 +14,7 @@ import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
-import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
@@ -26,22 +24,18 @@ import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import org.firstinspires.ftc.teamcode.mechanisms.Turret.Turret;
 import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
+import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "Auto5 - Red 4 Tip")
 public class Auto5 extends CommandOpMode {
-    private static final byte AUDIENCE_CELL = 1;
-    private static final byte SCORING_CELL = 2;
-    private static final double CELL_X = 57.5;
-    private static final double AUDIENCE_CELL_Y = 51.3;
-    private static final double SCORING_CELL_Y = 90.2;
     private static final double MIDDLE_Y = 70.75;
 
     private Follower follower;
     private Intake intake;
     private Indexer indexer;
     private Turret turret;
-    private boolean parking = false;
+    private Shooter shooter;
 
     @Override
     public void initialize() {
@@ -52,6 +46,7 @@ public class Auto5 extends CommandOpMode {
         indexer = new Indexer(hardwareMap, telemetry);
         turret = new Turret();
         turret.init(hardwareMap);
+        shooter = new Shooter(hardwareMap, telemetry);
 
         new Trigger(this::canShoot)
                 .whenActive(indexer.forward())
@@ -59,13 +54,13 @@ public class Auto5 extends CommandOpMode {
 
         schedule(
                 driveRoute(),
-                startIntake(),
-                turret.shoot(follower::pose, CELL_X, this::getCellY),
+                intake.intake(),
+                turret.moveToAngle(this::getCellAngle),
+                shooter.shootToHive(this::getCellDistance),
                 new RunCommand(this::showTelemetry)
         );
     }
 
-    // Pinpoint may still be calibrating
     @Override
     public void initialize_loop() {
         follower.setPose(start);
@@ -77,31 +72,38 @@ public class Auto5 extends CommandOpMode {
         super.run();
     }
 
+    @Override
+    public void end() {
+        CommandScheduler.getInstance().cancelAll();
+    }
+
     private void showTelemetry() {
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("Aimed", turret.isAtTarget(AIM_TOLERANCE_DEGREES));
         telemetry.addData("Can Shoot", canShoot());
         telemetry.update();
     }
 
-    private byte getCell() {
-        return ((follower.pose().y() < MIDDLE_Y) ? AUDIENCE_CELL : SCORING_CELL);
+    private Cell getCell() {
+        return ((follower.pose().y() < MIDDLE_Y) ? Cell.AUDIENCE_SIDE_RED : Cell.SCORING_SIDE_RED);
     }
 
-    private double getCellY() {
-        if (getCell() == AUDIENCE_CELL) {
-            return AUDIENCE_CELL_Y;
-        }
-        return SCORING_CELL_Y;
+    private double getCellAngle() {
+        Pose robot = follower.pose();
+        return turret.autoAim(robot.x(), robot.y(), robot.heading(), getCell().x(), getCell().y());
+    }
+
+    private double getCellDistance() {
+        Pose robot = follower.pose();
+        return Math.hypot(getCell().x() - robot.x(), getCell().y() - robot.y());
     }
 
     private boolean canShoot() {
-        Pose robot = follower.pose();
-        return !parking
-                && turret.isAtTargetVelocity()
+        return shooter.isAtTargetVelocity()
                 && turret.isAtTarget(AIM_TOLERANCE_DEGREES)
-                && turret.canSee(getCell(), robot.x(), robot.y(), robot.heading());
+                && getCell().canSee(follower.pose());
     }
 
     private Command driveRoute() {
@@ -110,35 +112,25 @@ public class Auto5 extends CommandOpMode {
                 new WaitCommand(INTAKE_GARDEN_MS),
 
                 new FollowPathCommand(follower, path22Shootintoflower()),
+                intake.flowerIntake(true),
                 new WaitCommand(INTAKE_FLOWER_MS),
+                intake.flowerIntake(false),
 
                 new FollowPathCommand(follower, path33Backoffflower()),
 
                 new FollowPathCommand(follower, path44Sweepnorthspill()),
-                new WaitCommand(FINISH_SHOTS_MS),
 
                 new FollowPathCommand(follower, path56Backuptip3()),
                 new WaitCommand(TIP_MS),
 
                 new FollowPathCommand(follower, path67Sweepsouthspill()),
-                new WaitCommand(FINISH_SHOTS_MS),
 
                 new FollowPathCommand(follower, path78Shootandscoop()),
-                new WaitCommand(FINISH_SCOOP_MS),
 
                 new FollowPathCommand(follower, path89Backuptip4()),
                 new WaitCommand(TIP_MS),
 
-                new InstantCommand(() -> parking = true),
                 new FollowPathCommand(follower, path910Park())
-        );
-    }
-
-    // Both need the intake, so run in order
-    private Command startIntake() {
-        return new SequentialCommandGroup(
-                intake.startMotor().withTimeout(50),
-                intake.startServos()
         );
     }
 

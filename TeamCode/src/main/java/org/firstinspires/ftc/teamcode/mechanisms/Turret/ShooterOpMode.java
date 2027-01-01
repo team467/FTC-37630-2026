@@ -5,7 +5,7 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 
-@TeleOp(name = "Shooter OpMode")
+@TeleOp(name = "Turret Shooter OpMode")
 public class ShooterOpMode extends CommandOpMode {
     public MotorEx shooterMotor;
     private static final double TICKS_PER_REV = 360;

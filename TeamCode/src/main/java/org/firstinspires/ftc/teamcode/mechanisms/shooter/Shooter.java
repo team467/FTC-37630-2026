@@ -1,5 +1,10 @@
 package org.firstinspires.ftc.teamcode.mechanisms.shooter;
 
+import static org.firstinspires.ftc.teamcode.mechanisms.shooter.ShooterConstants.RPM_PER_INCH;
+import static org.firstinspires.ftc.teamcode.mechanisms.shooter.ShooterConstants.RPM_TOLERANCE;
+import static org.firstinspires.ftc.teamcode.mechanisms.shooter.ShooterConstants.TARGET_DISTANCE;
+import static org.firstinspires.ftc.teamcode.mechanisms.shooter.ShooterConstants.TARGET_RPM;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
@@ -8,15 +13,14 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+import java.util.function.DoubleSupplier;
+
 public class Shooter extends SubsystemBase {
 
     private final MotorEx shooterMotor;
     private final Telemetry telemetry;
 
-    // Target speed in ticks per second (0 means stopped)
-    private double targetVelocity = 0;
-
-    private static final double VELOCITY_TOLERANCE = 75;
+    private double targetRPM = 0;
 
     public Shooter(HardwareMap hardwareMap, Telemetry telemetry) {
         this.telemetry = telemetry;
@@ -28,17 +32,28 @@ public class Shooter extends SubsystemBase {
     }
 
     public Command shootAtRPM(double rpm) {
-        return run(() -> {
-            targetVelocity = rpm * shooterMotor.getCPR() / 60.0 * 1.1;
-            shooterMotor.setVelocity(targetVelocity);
-        });
+        return run(() -> setRPM(rpm));
+    }
+
+    public Command shootToHive(DoubleSupplier distance) {
+        return runEnd(
+                () -> setRPM(TARGET_RPM + RPM_PER_INCH * (distance.getAsDouble() - TARGET_DISTANCE)),
+                this::stopMotor
+        );
     }
 
     public Command stop() {
-        return run(() -> {
-            targetVelocity = 0;
-            shooterMotor.stopMotor();
-        });
+        return run(this::stopMotor);
+    }
+
+    private void setRPM(double rpm) {
+        targetRPM = rpm;
+        shooterMotor.setVelocity(rpm * shooterMotor.getCPR() / 60.0 * 1.1);
+    }
+
+    private void stopMotor() {
+        targetRPM = 0;
+        shooterMotor.stopMotor();
     }
 
     public double getRPM() {
@@ -46,19 +61,14 @@ public class Shooter extends SubsystemBase {
     }
 
     public boolean isAtTargetVelocity() {
-        if (targetVelocity == 0) {
-            return false;
-        }
-        double error = Math.abs(shooterMotor.getVelocity()) - targetVelocity;
-        return Math.abs(error) <= VELOCITY_TOLERANCE;
+        return targetRPM > 0
+                && Math.abs(Math.abs(getRPM()) - targetRPM) <= RPM_TOLERANCE;
     }
 
     @Override
     public void periodic() {
-        double ticksPerRev = shooterMotor.getCPR();
-
         telemetry.addData("Shooter RPM", getRPM());
-        telemetry.addData("Shooter Target RPM", targetVelocity / ticksPerRev * 60.0);
+        telemetry.addData("Shooter Target RPM", targetRPM);
         telemetry.addData("Shooter At Speed", isAtTargetVelocity());
     }
 }

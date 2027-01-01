@@ -40,23 +40,23 @@ public abstract class SimpleAuto extends CommandOpMode {
         turret.init(hardwareMap);
 
         new Trigger(this::canShoot)
-            .whenActive(indexer.forward())
-            .whenInactive(indexer.stop());
+                .whenActive(indexer.forward())
+                .whenInactive(indexer.stop());
 
         schedule(new ParallelDeadlineGroup(
-            new SequentialCommandGroup(
-                new FollowPathCommand(follower, shootPath()),
-                new WaitCommand(4 * AutosConstants.SHOOT_MS),
-                new FollowPathCommand(follower, parkPath())
-            ),
-            intake.intake(),
-            turret.shoot(
-                () -> (follower.pose().x()),
-                () -> (follower.pose().y()),
-                () -> isRed() ? Cell.AUDIENCE_SIDE_RED.x() : Cell.SCORING_SIDE_BLUE.x(),
-                () -> isRed() ? Cell.AUDIENCE_SIDE_RED.y() : Cell.SCORING_SIDE_BLUE.y()
-            ),
-            new RunCommand(this::showTelemetry)
+                new SequentialCommandGroup(
+                        new FollowPathCommand(follower, shootPath()),
+                        new WaitCommand(4 * AutosConstants.SHOOT_MS),
+                        new FollowPathCommand(follower, parkPath())
+                ),
+                intake.intake(),
+                turret.shoot(
+                        () -> (follower.pose().x()),
+                        () -> (follower.pose().y()),
+                        () -> isRed() ? Cell.AUDIENCE_SIDE_RED.x() : Cell.SCORING_SIDE_BLUE.x(),
+                        () -> isRed() ? Cell.AUDIENCE_SIDE_RED.y() : Cell.SCORING_SIDE_BLUE.y()
+                ),
+                new RunCommand(this::showTelemetry)
         ));
     }
 

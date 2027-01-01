@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.Command;
@@ -9,9 +7,7 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
-import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
-import com.seattlesolvers.solverslib.geometry.Pose2d;
-import com.pedropathing.math.Pose;
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
@@ -49,20 +45,20 @@ public class Turret extends SubsystemBase {
         shooterMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.FLOAT);
         shooterMotor.setVeloCoefficients(1.1, 0, 0);
     }
-    public Command shoot(
-        double robotX, double robotY,
-        double hiveX, double hiveY
-    ) { return run(() -> {
-        double angle = Math.atan2(hiveY - robotY, hiveX - robotX);
-        moveToAngle(angle);
+    public Command shoot(double robotX, double robotY, double robotHeading, double hiveX, double hiveY) {
 
-        double distance = Math.sqrt(Math.pow(robotX - hiveX, 2) + Math.pow(robotY - hiveY, 2));
-        shoot(distance);
-    });}
+        return run(() -> {
+            double angle = Math.atan2(hiveY - robotY, hiveX - robotX);
+            moveToAngle(angle);
+
+            double distance = Math.sqrt(Math.pow(robotX - hiveX, 2) + Math.pow(robotY - hiveY, 2));
+            shoot(distance);
+        });
+    }
 
     public Command shoot(
-            Supplier<Double> robotX, Supplier<Double> robotY,
-            Supplier<Double> hiveX, Supplier<Double> hiveY
+        Supplier<Double> robotX, Supplier<Double> robotY,
+        Supplier<Double> hiveX, Supplier<Double> hiveY
     ) { return run(() -> {
         double angle = Math.atan2(hiveY.get() - robotY.get(), hiveX.get() - robotX.get());
         moveToAngle(angle);

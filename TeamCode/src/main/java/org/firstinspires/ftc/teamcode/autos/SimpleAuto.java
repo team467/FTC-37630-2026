@@ -7,6 +7,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup;
 import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
@@ -45,17 +46,14 @@ public abstract class SimpleAuto extends CommandOpMode {
 
         schedule(new ParallelDeadlineGroup(
             new SequentialCommandGroup(
+                new ParallelCommandGroup(
+
+                )
                 new FollowPathCommand(follower, shootPath()),
                 new WaitCommand(4 * AutosConstants.SHOOT_MS),
                 new FollowPathCommand(follower, parkPath())
             ),
             intake.intake(),
-            turret.shoot(
-                () -> (follower.pose().x()),
-                () -> (follower.pose().y()),
-                () -> isRed() ? Cell.AUDIENCE_SIDE_RED.x() : Cell.SCORING_SIDE_BLUE.x(),
-                () -> isRed() ? Cell.AUDIENCE_SIDE_RED.y() : Cell.SCORING_SIDE_BLUE.y()
-            ),
             new RunCommand(this::showTelemetry)
         ));
     }

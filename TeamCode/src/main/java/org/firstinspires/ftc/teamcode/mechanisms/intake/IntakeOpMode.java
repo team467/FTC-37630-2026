@@ -15,10 +15,15 @@ public class IntakeOpMode extends CommandOpMode {
         Intake intake = new Intake(hardwareMap, telemetry);
         GamepadEx driverOp = new GamepadEx(gamepad1);
 
-        Command intakeCommand = intake.intake();
-        // Hold A to run the intake motor
+        Command intakeCommand = intake.intake(false);
+        // Hold A to intake
         driverOp.getGamepadButton(GamepadKeys.Button.A)
             .whenActive(intakeCommand).whenInactive(intakeCommand::cancel);
+
+        Command outtake = intake.intake(true);
+        // Hold Y to outtake
+        driverOp.getGamepadButton(GamepadKeys.Button.Y)
+            .whenActive(outtake).whenInactive(outtake::cancel);
 
         // Hold B for the flower intake
         driverOp.getGamepadButton(GamepadKeys.Button.B)

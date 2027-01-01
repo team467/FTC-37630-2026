@@ -32,9 +32,10 @@ public class Intake extends SubsystemBase {
         init(hardwareMap);
     }
 
-    public Command intake() {
-        return runEnd(() -> intakeMotor.set(motorPower), () -> intakeMotor.stopMotor());
-    }
+    public Command intake(boolean reverse) { return runEnd(
+        () -> intakeMotor.set(reverse ? -motorPower : motorPower),
+        () -> intakeMotor.stopMotor()
+    ); }
 
     public Command stopMotor() {
         return run(() -> intakeMotor.stopMotor());

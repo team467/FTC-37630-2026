@@ -4,6 +4,7 @@ import static org.firstinspires.ftc.teamcode.mechanisms.shooter.ShooterConstants
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.button.Button;
 import com.seattlesolvers.solverslib.command.button.Trigger;
@@ -48,29 +49,37 @@ public class Orchestrator extends CommandOpMode {
         GamepadEx driver = new GamepadEx(gamepad1);
 
         drive.setDefaultCommand(drive.driveFieldRelative(
-                () -> gamepad1.left_stick_y,
-                () -> -gamepad1.left_stick_x,
-                () -> gamepad1.right_stick_x
+            () -> gamepad1.left_stick_y,
+            () -> -gamepad1.left_stick_x,
+            () -> gamepad1.right_stick_x
         ));
 
         turret.setDefaultCommand(turret.moveToAngle(() -> turretTarget));
 
+        Command intakeCommand = intake.intake(false);
+        // Hold A to intake
         driver.getGamepadButton(GamepadKeys.Button.A)
-                .toggleWhenPressed(intake.intake());
+            .whenPressed(intakeCommand).whenReleased(intakeCommand::cancel);
 
+        Command outtake = intake.intake(true);
+        // Hold Y to outtake
+        driver.getGamepadButton(GamepadKeys.Button.Y)
+            .whenPressed(outtake).whenReleased(outtake::cancel);
+
+        // Hold B for the flower intake
         driver.getGamepadButton(GamepadKeys.Button.B)
-                .whenPressed(intake.flowerIntake(true))
-                .whenReleased(intake.flowerIntake(false));
+            .whenPressed(intake.flowerIntake(true))
+            .whenReleased(intake.flowerIntake(false));
 
         Button shootButton = driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER);
         shootButton
-                .whenPressed(shooter.shootAtRPM(TARGET_RPM))
-                .whenReleased(shooter.stop());
+            .whenPressed(shooter.shootAtRPM(TARGET_RPM))
+            .whenReleased(shooter.stop());
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
-                .or(shootButton.and(new Trigger(this::isReadyToShoot)))
-                .whenActive(indexer.forward())
-                .whenInactive(indexer.stop());
+            .or(shootButton.and(new Trigger(this::isReadyToShoot)))
+            .whenActive(indexer.forward())
+            .whenInactive(indexer.stop());
     }
 
     @Override

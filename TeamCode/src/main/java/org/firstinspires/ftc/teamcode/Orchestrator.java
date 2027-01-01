@@ -56,9 +56,7 @@ public class Orchestrator extends CommandOpMode {
                                 .whenReleased(intake.flowerIntake(false));
 
                 Button shootButton = driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER);
-                shootButton
-                                .whenPressed(shooter.shootAtRPM(TARGET_RPM))
-                                .whenReleased(shooter.stop());
+                shootButton.toggleWhenPressed(shooter.shootAtRPM(TARGET_RPM), shooter.stop());
 
                 driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                                 .or(shootButton.and(new Trigger(this::isReadyToShoot)))

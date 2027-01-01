@@ -17,8 +17,6 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import java.util.List;
-import com.pedropathing.follower.Follower;
 
 @Autonomous(name = "EvinV4-Red", group = "AutoOps")
 public class EvinV4_Red extends AutonomousOpModeTemplate {

@@ -14,5 +14,6 @@ public class AutosConstants {
     milliseconds. */
     public static final long FINISH_SHOTS_MS = 100;
     public static final long FINISH_SCOOP_MS = 250;
+    public static final long EMPTY_ROBOT_MS = 5000;
     public static final double AIM_TOLERANCE_DEGREES = 5;
 }

@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.mechanisms.Turret;
 
 public class TurretConstants {
-    public static final double TICKS_PER_REV = 312;
+    public static final double TICKS_PER_REV = 537.7;
     public static final double TURRET_GEAR_RATIO = 4.1;
 
     public static final double kP = 0.8;

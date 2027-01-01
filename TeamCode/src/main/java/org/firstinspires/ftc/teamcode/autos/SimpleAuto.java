@@ -1,13 +1,13 @@
 package org.firstinspires.ftc.teamcode.autos;
 
 import static org.firstinspires.ftc.teamcode.autos.AutosConstants.AIM_TOLERANCE_DEGREES;
+import static org.firstinspires.ftc.teamcode.autos.AutosConstants.EMPTY_ROBOT_MS;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
-import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup;
 import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
@@ -25,6 +25,7 @@ public abstract class SimpleAuto extends CommandOpMode {
     private Follower follower;
     private Turret turret;
     private Shooter shooter;
+    private Cell cell;
 
     protected abstract boolean isRed();
     protected abstract Pose startPose();
@@ -33,29 +34,33 @@ public abstract class SimpleAuto extends CommandOpMode {
 
     @Override
     public void initialize() {
+        cell = isRed() ? Cell.AUDIENCE_SIDE_RED : Cell.SCORING_SIDE_BLUE;
         follower = Constants.create(hardwareMap);
+        follower.setPose(startPose());
+
         Intake intake = new Intake(hardwareMap, telemetry);
         Indexer indexer = new Indexer(hardwareMap, telemetry);
         turret = new Turret();
-        shooter = new Shooter(hardwareMap, telemetry);
         turret.init(hardwareMap);
+        shooter = new Shooter(hardwareMap, telemetry);
 
         new Trigger(this::canShoot)
-            .whenActive(indexer.forward())
-            .whenInactive(indexer.stop());
+                .whenActive(indexer.forward())
+                .whenInactive(indexer.stop());
 
-        schedule(new ParallelDeadlineGroup(
-            new SequentialCommandGroup(
-                new ParallelCommandGroup(
-
-                )
-                new FollowPathCommand(follower, shootPath()),
-                new WaitCommand(4 * AutosConstants.SHOOT_MS),
-                new FollowPathCommand(follower, parkPath())
-            ),
-            intake.intake(),
-            new RunCommand(this::showTelemetry)
-        ));
+        schedule(
+                new ParallelDeadlineGroup(
+                        new SequentialCommandGroup(
+                                new FollowPathCommand(follower, shootPath()),
+                                new WaitCommand(EMPTY_ROBOT_MS),
+                                new FollowPathCommand(follower, parkPath())
+                        ),
+                        intake.intake(),
+                        turret.moveToAngle(this::getCellAngle),
+                        shooter.shootToHive(this::getCellDistance)
+                ),
+                new RunCommand(this::showTelemetry)
+        );
     }
 
     @Override
@@ -69,16 +74,20 @@ public abstract class SimpleAuto extends CommandOpMode {
         super.run();
     }
 
-    private boolean canShoot() {
-        if (!turret.isAtTarget(AIM_TOLERANCE_DEGREES)) { return false; }
-        if (!shooter.isAtTargetVelocity()) { return false; }
+    private double getCellAngle() {
         Pose robot = follower.pose();
-        double x = robot.x() + 3.137269 * Math.cos(robot.heading());
-        double y = robot.y() + 3.137269 * Math.sin(robot.heading());
-        if (!isRed()) { y = 141.5 - y; x = 141.5 - x; }
-        if (x < 49.2) { return (y <= ((23 * x)/191) + (double) (16695/382)); }
-        else if (x <= 66.4) { return (y <= 49.4); }
-        else { return (y <= ((-23 * x)/(191)) + (double) (110063 / 1910)); }
+        return turret.autoAim(robot.x(), robot.y(), robot.heading(), cell.x(), cell.y());
+    }
+
+    private double getCellDistance() {
+        Pose robot = follower.pose();
+        return Math.hypot(cell.x() - robot.x(), cell.y() - robot.y());
+    }
+
+    private boolean canShoot() {
+        return shooter.isAtTargetVelocity()
+                && turret.isAtTarget(AIM_TOLERANCE_DEGREES)
+                && cell.canSee(follower.pose());
     }
 
     protected static Interpolator turnWhileParking(Pose from, Pose to) {
@@ -92,7 +101,6 @@ public abstract class SimpleAuto extends CommandOpMode {
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
-        telemetry.addData("Shooter RPM", shooter.getRPM());
         telemetry.addData("Aimed", turret.isAtTarget(AIM_TOLERANCE_DEGREES));
         telemetry.addData("Can Shoot", canShoot());
         telemetry.update();

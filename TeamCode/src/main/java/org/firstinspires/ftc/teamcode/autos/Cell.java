@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.autos;
 
-import com.seattlesolvers.solverslib.command.Command;
-import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.pedropathing.math.Pose;
 
 public enum Cell {
     AUDIENCE_SIDE_RED(57.7, 51.6),
@@ -26,5 +25,15 @@ public enum Cell {
         if (this == AUDIENCE_SIDE_RED) { return AUDIENCE_SIDE_BLUE; }
         else if (this == SCORING_SIDE_RED) { return SCORING_SIDE_BLUE; }
         else { return this; }
+    }
+
+    public boolean canSee(Pose robot) {
+        double shooterX = robot.x() + 3.137269 * Math.cos(robot.heading());
+        double shooterY = robot.y() + 3.137269 * Math.sin(robot.heading());
+        if (this == AUDIENCE_SIDE_BLUE || this == SCORING_SIDE_BLUE) { shooterX = 141.5 - shooterX; }
+        if (this == SCORING_SIDE_RED || this == SCORING_SIDE_BLUE) { shooterY = 141.5 - shooterY; }
+        if (shooterX < 49.2) { return shooterY <= 23 * shooterX / 191 + 43; }
+        if (shooterX <= 66.4) { return shooterY <= 49.4; }
+        return shooterY <= -23 * shooterX / 191 + 57;
     }
 }

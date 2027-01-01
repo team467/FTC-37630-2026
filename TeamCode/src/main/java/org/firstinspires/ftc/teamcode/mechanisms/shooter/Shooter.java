@@ -34,7 +34,7 @@ public class Shooter extends SubsystemBase {
     public Command shootAtRPM(double rpm) {
         return run(() -> {
             targetVelocityTPS = rpm * shooterMotor.getCPR() / 60.0;
-            shooterMotor.setVelocity(targetVelocityTPS);
+            shooterMotor.set(targetVelocityTPS);
         });
     }
 

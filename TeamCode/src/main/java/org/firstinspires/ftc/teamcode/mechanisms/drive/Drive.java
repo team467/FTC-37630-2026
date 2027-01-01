@@ -6,6 +6,7 @@ import static org.firstinspires.ftc.teamcode.mechanisms.drive.DriveConstants.TUR
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.drivebase.MecanumDrive;
 import com.seattlesolvers.solverslib.geometry.Pose2d;
@@ -16,6 +17,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+
+import java.util.function.DoubleSupplier;
 
 public class Drive extends SubsystemBase {
     private MecanumDrive mecanumDrive;
@@ -78,27 +81,27 @@ public class Drive extends SubsystemBase {
         backRightMotor.setVeloCoefficients(kP, kI, kD);
     }
 
-    public void driveFieldRelative(
-            double forward,
-            double strafe,
-            double rotate
+    public Command driveFieldRelative(
+            DoubleSupplier forward,
+            DoubleSupplier strafe,
+            DoubleSupplier rotate
     ) {
-        pinpoint.update();
-        double heading = pinpoint.getHeading(AngleUnit.DEGREES);
-        mecanumDrive.driveFieldCentric(
-            strafe * DRIVE_SPEED,
-            forward * DRIVE_SPEED,
-            rotate * TURN_SPEED,
-            heading
+        return runEnd(
+            () -> {
+                pinpoint.update();
+                mecanumDrive.driveFieldCentric(
+                    strafe.getAsDouble() * DRIVE_SPEED,
+                    forward.getAsDouble() * DRIVE_SPEED,
+                    rotate.getAsDouble() * TURN_SPEED,
+                    getHeadingDegrees()
+                );
+            },
+            () -> mecanumDrive.stop()
         );
     }
 
     public int getDeviceID() {
         return pinpoint.getDeviceID();
-    }
-
-    public void stop() {
-        mecanumDrive.stop();
     }
 
     public void setPose(double x, double y, double headingRadians) {

@@ -9,12 +9,9 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
-import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
-import com.seattlesolvers.solverslib.geometry.Pose2d;
-import com.pedropathing.math.Pose;
-import java.util.function.Supplier;
+import java.util.function.DoubleSupplier;
 
-public class Turret extends SubsystemBase {
+public class Turret extends SubsystemBase{
 
     private MotorEx turretMotor;
     PIDFController positionPIDF = new PIDFController(kP, kI, kD, kF_Chassis);
@@ -78,6 +75,10 @@ public class Turret extends SubsystemBase {
     }
 
     private void shoot(double distance) { double rpm = distance; setVelocityRPM(rpm); }
+
+    public Command moveToAngle(DoubleSupplier angle) {
+        return run(() -> moveToAngle(angle.getAsDouble()));
+    }
 
     public void moveToAngle(double angle) {
         targetAngleRad = angle;

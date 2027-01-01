@@ -5,29 +5,26 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
+import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.RunCommand;
+
 @TeleOp(name = "Intake OpMode")
 public class IntakeOpMode extends CommandOpMode {
-
-    private Intake intake;
-    private GamepadEx driverOp;
-
     @Override
     public void initialize() {
-        intake = new Intake(hardwareMap, telemetry);
-        driverOp = new GamepadEx(gamepad1);
+        Intake intake = new Intake(hardwareMap, telemetry);
+        GamepadEx driverOp = new GamepadEx(gamepad1);
 
-        // Press A to toggle the intake motor on/off
+        Command intakeCommand = intake.intake();
+        // Hold A to run the intake motor
         driverOp.getGamepadButton(GamepadKeys.Button.A)
-                .toggleWhenPressed(intake.startMotor(), intake.stopMotor());
+            .whenActive(intakeCommand).whenInactive(intakeCommand::cancel);
 
-        // Press B to toggle the intake servos on/off
+        // Hold B for the flower intake
         driverOp.getGamepadButton(GamepadKeys.Button.B)
-                .toggleWhenPressed(intake.startServos(), intake.stopServos());
-    }
+            .whenActive(intake.flowerIntake(true))
+            .whenInactive(intake.flowerIntake(false));
 
-    @Override
-    public void run() {
-        super.run();
-        telemetry.update();
+        schedule(new RunCommand(telemetry::update));
     }
 }

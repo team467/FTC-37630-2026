@@ -39,6 +39,32 @@ public class EvinV3OpMode_routePiece {
         );
     }
 
+    private static Command flowerRoutePiece(
+        AutonomousOpModeTemplate opMode, Follower follower, Cell cell,
+        long intakeMS, List<Supplier<Path>> paths, double onWait, double offWait
+    ) {
+        return new SequentialCommandGroup(
+            cell.aim(opMode),
+            new ParallelCommandGroup(
+                new SequentialCommandGroup(
+                    new ParallelCommandGroup(
+                        new FollowPathCommand(follower, paths.get(0).get()),
+                        opMode.flowerIntake(true, onWait)
+                    ),
+                    new WaitCommand(intakeMS),
+                    new ParallelCommandGroup(
+                        new FollowPathCommand(follower, paths.get(1).get()),
+                        opMode.flowerIntake(false, offWait)
+                    )
+                ),
+                new SequentialCommandGroup(
+                    new WaitUntilCommand(opMode.canShoot),
+                    new WaitCommand(8 * SHOOT_MS + TIP_MS)
+                )
+            )
+        );
+    }
+
     static Function<Follower, SequentialCommandGroup> opModeRoute(
         byte alliance, AutonomousOpModeTemplate opMode, List<Supplier<Path>> paths
     ) {
@@ -48,13 +74,13 @@ public class EvinV3OpMode_routePiece {
                 new FollowPathCommand(follower, paths.get(0).get()),
                 new WaitCommand(3 * SHOOT_MS + TIP_MS)
             ),
-            routePiece(
+            flowerRoutePiece(
                 opMode, follower, Cell.SCORING_SIDE_RED.alliance(alliance),
-                INTAKE_FLOWER_MS, paths.subList(1, 3)
+                INTAKE_FLOWER_MS, paths.subList(1, 3), 0.9, 0.1
             ),
-            routePiece(
+            flowerRoutePiece(
                 opMode, follower, Cell.AUDIENCE_SIDE_RED.alliance(alliance),
-                INTAKE_FLOWER_MS, paths.subList(3, 5)
+                INTAKE_FLOWER_MS, paths.subList(3, 5), 0.9, 0.1
             ),
             routePiece(
                 opMode, follower, Cell.SCORING_SIDE_RED.alliance(alliance),

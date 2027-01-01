@@ -6,13 +6,13 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import com.pedropathing.math.Pose;
 
+import com.seattlesolvers.solverslib.command.Command;
+import static com.seattlesolvers.solverslib.command.Commands.runOnce;
 import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup;
-import com.seattlesolvers.solverslib.command.LambdaCommand;
 
 import com.pedropathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.mechanisms.intake.Intake;
@@ -56,6 +56,17 @@ public class AutonomousOpModeTemplate extends CommandOpMode {
         else if (x <= 66.4) { return (y <= 49.4); }
         else { return (y <= ((-23 * x)/(191)) + (double) (110063 / 1910)); }
     };
+
+    protected Command flowerIntake(boolean status, double wait) {
+        if (status) { return runOnce(() -> {
+            while (follower.completion() <= wait) {}
+            intake.flowerIntake(true);
+        });}
+        else { return runOnce(() -> {
+            while (follower.completion() <= wait) {}
+            intake.flowerIntake(false);
+        });}
+    }
 
     private void updatePos() { Pose pose = follower.pose();
         x = pose.x(); y = pose.y(); heading = pose.heading();

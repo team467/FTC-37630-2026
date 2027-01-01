@@ -85,9 +85,9 @@ public abstract class SimpleAuto extends CommandOpMode {
 
     protected static Interpolator turnWhileParking(Pose from, Pose to) {
         return Interpolator.piecewise()
-                .until(0.15, Interpolator.constant(from))
-                .until(0.80, Interpolator.linear(from, to))
-                .until(1, Interpolator.constant(to));
+            .until(0.15, Interpolator.constant(from))
+            .until(0.80, Interpolator.linear(from, to))
+            .until(1, Interpolator.constant(to));
     }
 
     private void showTelemetry() {

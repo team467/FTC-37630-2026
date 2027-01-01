@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.mechanisms.turret;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.Command;
@@ -9,18 +10,17 @@ import com.seattlesolvers.solverslib.geometry.Pose2d;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.HivePosition;
 import static org.firstinspires.ftc.teamcode.mechanisms.turret.TurretConstants.*;
 
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
-import org.firstinspires.ftc.teamcode.mechanisms.drive.Drive;
-
 public class Turret extends SubsystemBase {
 
     private Supplier<Pose2d> getPose;
-
+    private GoBildaPinpointDriver pinpoint;
     private MotorEx turretMotor;
     private PIDFController positionPIDF = new PIDFController(kP, 0.0, kD, 0.0);
 
@@ -41,17 +41,32 @@ public class Turret extends SubsystemBase {
     public Command aimToHive() {
         return moveToAngle(this::getAngleToHive);
     }
+        
+    public double getHeadingRadians() {
+        return getPose.get().getHeading();
+        // return pinpoint.getPosition().getHeading(AngleUnit.RADIANS);
+    }
     public Command moveToAngle(DoubleSupplier angle) {
         return run(() -> {
-            targetAngleRad = angleWrap(angle.getAsDouble());
-            double power = positionPIDF.calculate(targetAngleRad, getPose.get().getHeading());
+            double target = angle.getAsDouble() - getHeadingRadians();
+            target = angleWrap(target);
+            if (!Double.isFinite(target)) {
+                turretMotor.set(0);
+                return;
+            }
+            targetAngleRad = constrainAngle(angleWrap(target));
+            double power = positionPIDF.calculate(targetAngleRad, getTurretAngle());
             turretMotor.set(power);
         });
     }
 
     public boolean isAtTarget(double toleranceRadians) {
-        double error = Math.abs(angleWrap(targetAngleRad - getPose.get().getHeading()));
+        double error = Math.abs(angleWrap(targetAngleRad - getTurretAngle()));
         return error <= Math.toRadians(toleranceRadians);
+    }
+
+    private double getTurretAngle() {
+        return turretMotor.getCurrentPosition() / TICKS_PER_RADIAN;
     }
 
     public double getAngleToHive() {
@@ -89,10 +104,15 @@ public class Turret extends SubsystemBase {
     }
 
     private double angleWrap(double angle) {
-        while (angle > Math.PI)
-            angle -= (4.0 / 3) * Math.PI;
-        while (angle < -Math.PI)
-            angle += (4.0 / 3) * Math.PI;
+        angle %= (2.0 * Math.PI);
+        if (angle > Math.PI)
+            angle -= 2.0 * Math.PI;
+        else if (angle < -Math.PI)
+            angle += 2.0 * Math.PI;
         return angle;
+    }
+
+    private double constrainAngle(double angle) {
+        return Range.clip(angle, -TURRET_ANGLE_LIMIT, TURRET_ANGLE_LIMIT);
     }
 }

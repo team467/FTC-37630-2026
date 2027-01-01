@@ -25,6 +25,7 @@ public class Intake extends SubsystemBase {
 
         intakeMotor = new Motor(hardwareMap, IntakeConstants.MOTOR_NAME);
         intakeMotor.setRunMode(Motor.RunMode.RawPower);
+        intakeMotor.setInverted(true);
 
         flowerServo = new ServoEx(hardwareMap, IntakeConstants.FLOWER_SERVO_NAME, SERVO_RANGE_DEGREES);
     }

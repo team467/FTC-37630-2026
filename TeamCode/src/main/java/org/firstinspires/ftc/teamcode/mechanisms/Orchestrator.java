@@ -20,7 +20,6 @@ import org.firstinspires.ftc.teamcode.mechanisms.vision.Vision;
 @TeleOp(name = "Orchestrator")
 public class Orchestrator extends CommandOpMode {
 
-    private static final double RPM_TOLERANCE = TARGET_RPM * 0.15;
     private static final double AIM_TOLERANCE_DEGREES = 3;
     private static final double TAG_TIMEOUT_SECONDS = 0.5;
 
@@ -101,6 +100,6 @@ public class Orchestrator extends CommandOpMode {
     private boolean isReadyToShoot() {
         return timeSinceTag.seconds() < TAG_TIMEOUT_SECONDS
                 && turret.isAtTarget(AIM_TOLERANCE_DEGREES)
-                && Math.abs(Math.abs(shooter.getRPM()) - TARGET_RPM) <= RPM_TOLERANCE;
+                && shooter.isAtTargetVelocity();
     }
 }

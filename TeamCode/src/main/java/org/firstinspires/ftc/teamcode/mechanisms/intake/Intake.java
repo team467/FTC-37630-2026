@@ -28,7 +28,7 @@ public class Intake extends SubsystemBase {
     }
 
     public Command intake() {
-        return runEnd(() -> intakeMotor.set(MOTOR_POWER), () -> intakeMotor.stopMotor());
+        return runEnd(() -> intakeMotor.set(-MOTOR_POWER), () -> intakeMotor.stopMotor());
     }
 
     public Command stopMotor() {

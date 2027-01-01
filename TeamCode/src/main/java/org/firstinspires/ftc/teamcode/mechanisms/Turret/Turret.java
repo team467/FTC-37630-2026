@@ -8,7 +8,6 @@ import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-import java.util.function.Supplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 

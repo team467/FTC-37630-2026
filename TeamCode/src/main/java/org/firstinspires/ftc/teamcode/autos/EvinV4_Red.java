@@ -45,10 +45,17 @@ public class EvinV4_Red extends AutonomousOpModeTemplate {
     private final Pose closeFlowerStart = poseFactory.of(57.8, 120, 120);
     private final Pose closeFlower = poseFactory.of(12.6, 46.7, 180);
     private final Pose closeFlowerControl1 = poseFactory.of(29.7229, 101.44, 0);
+    private final Pose collectPrep_4Start = poseFactory.of(12.6, 46.7, 180);
+    private final Pose collectPrep_4 = poseFactory.of(57.8, 130.2, -90);
+    private final Pose collectPrep_4Control1 = poseFactory.of(34.6, 96.4, 0);
     private final Pose park = poseFactory.of(10.2, 126, 14);
-    private final Pose parkControl1 = poseFactory.of(27.0701, 101.2577, 0);
-    private final Pose parkSegment1Heading = poseFactory.of(10.2, 126, 180);
-    private final Pose parkSegment2Start = poseFactory.of(10.2, 126, 180);
+    private final Pose parkControl1 = poseFactory.of(59.8, 0, 0);
+    private final Pose parkControl2 = poseFactory.of(59.8, 0, 0);
+    private final Pose parkControl3 = poseFactory.of(0, 0, 0);
+    private final Pose parkControl4 = poseFactory.of(97.7, 73.8, 0);
+    private final Pose parkControl5 = poseFactory.of(0, 0, 0);
+    private final Pose parkControl6 = poseFactory.of(20.1004, 125.6, 0);
+    private final Pose parkSegment2Start = poseFactory.of(10.2, 126, 100.3479);
     private final Pose parkSegment2End = poseFactory.of(10.2, 126, 14);
 
     Path collectPrep() {
@@ -79,8 +86,12 @@ public class EvinV4_Red extends AutonomousOpModeTemplate {
         return Paths.curve(closeFlowerStart, closeFlowerControl1, closeFlower).linear(closeFlowerStart, closeFlower);
     }
 
+    Path collectPrep_4() {
+        return Paths.curve(collectPrep_4Start, collectPrep_4Control1, collectPrep_4).linear(collectPrep_4Start, collectPrep_4);
+    }
+
     Path park() {
-        return Paths.curve(closeFlower, parkControl1, park).heading(Interpolator.piecewise().until(0.046, Interpolator.constant(parkSegment1Heading)).until(1, Interpolator.linear(parkSegment2Start, parkSegment2End)));
+        return Paths.curve(collectPrep_4, parkControl1, parkControl2, parkControl3, parkControl4, parkControl5, parkControl6, park).heading(Interpolator.piecewise().until(0.9, Interpolator.tangent).until(1, Interpolator.linear(parkSegment2Start, parkSegment2End)));
     }
 
     {

@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.indexer.Indexer;
 import org.firstinspires.ftc.teamcode.mechanisms.Turret.Turret;
 import org.firstinspires.ftc.teamcode.mechanisms.shooter.Shooter;
 
-public class AutonomousOpModeTemplate extends CommandOpMode {
+public abstract class AutonomousOpModeTemplate extends CommandOpMode {
     private Follower follower;
     private Intake intake;
     private Indexer indexer;

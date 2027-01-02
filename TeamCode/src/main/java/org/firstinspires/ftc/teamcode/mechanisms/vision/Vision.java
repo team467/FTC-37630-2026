@@ -12,10 +12,13 @@ import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.RobotLog;
+import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import java.util.List;
 
-public final class Vision implements AutoCloseable {
+public final class Vision extends SubsystemBase implements AutoCloseable {
 
     @FunctionalInterface
     public interface RobotPoseSetter {
@@ -26,8 +29,7 @@ public final class Vision implements AutoCloseable {
 
     private static final long DETECTION_TIMEOUT_NANOS = 8_000_000L;
 
-    private static final double POSE_SET_MAX_RANGE_INCHES =
-            DistanceUnit.INCH.fromMeters(2.0);
+    private static final double POSE_SET_MAX_RANGE_INCHES = DistanceUnit.INCH.fromMeters(2.0);
 
     private static final double FIELD_LENGTH_INCHES = 144.0;
     private static final double FIELD_WIDTH_INCHES = 144.0;
@@ -41,9 +43,9 @@ public final class Vision implements AutoCloseable {
     private static final double LINEAR_STDDEV_BASELINE = 1.0;
     private static final double ANGULAR_STDDEV_BASELINE = 1.0;
 
-    private static final double CAMERA_X = 0.0;
-    private static final double CAMERA_Y = 0.0;
-    private static final double CAMERA_Z = 0.0;
+    private static final double CAMERA_X = 2.0717;
+    private static final double CAMERA_Y = 7.7;
+    private static final double CAMERA_Z = 8.695;
 
     private static final double CAMERA_YAW = 0.0;
     private static final double CAMERA_PITCH = -90.0;
@@ -64,23 +66,19 @@ public final class Vision implements AutoCloseable {
                 CAMERA_X,
                 CAMERA_Y,
                 CAMERA_Z,
-                0
-        );
+                0);
 
-        YawPitchRollAngles cameraOrientation =
-                new YawPitchRollAngles(
-                        AngleUnit.DEGREES,
-                        CAMERA_YAW,
-                        CAMERA_PITCH,
-                        CAMERA_ROLL,
-                        0
-                );
+        YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(
+                AngleUnit.DEGREES,
+                CAMERA_YAW,
+                CAMERA_PITCH,
+                CAMERA_ROLL,
+                0);
 
         processor = new AprilTagProcessor.Builder()
                 .setOutputUnits(
                         DistanceUnit.INCH,
-                        AngleUnit.DEGREES
-                )
+                        AngleUnit.DEGREES)
                 .setCameraPose(cameraPosition, cameraOrientation)
                 .build();
 
@@ -88,18 +86,16 @@ public final class Vision implements AutoCloseable {
                 .setCamera(
                         hardwareMap.get(
                                 WebcamName.class,
-                                CAMERA_NAME
-                        )
-                )
+                                CAMERA_NAME))
                 .setCameraResolution(new Size(640, 480))
                 .enableLiveView(true)
                 .addProcessor(processor)
                 .build();
     }
 
-    public void update() {
-        List<AprilTagDetection> detections =
-                processor.getFreshDetections();
+    @Override
+    public void periodic() {
+        List<AprilTagDetection> detections = processor.getFreshDetections();
 
         if (detections == null) {
             return;
@@ -177,14 +173,12 @@ public final class Vision implements AutoCloseable {
         double stdDevFactor = Math.pow(rangeInches, 2.0);
         return Math.max(
                 LINEAR_STDDEV_BASELINE * stdDevFactor,
-                ANGULAR_STDDEV_BASELINE * stdDevFactor
-        );
+                ANGULAR_STDDEV_BASELINE * stdDevFactor);
     }
 
     public AprilTagDetection getBestDetection() {
         if (lastDetection != null &&
-                System.nanoTime() - lastDetectionNanos
-                        <= DETECTION_TIMEOUT_NANOS) {
+                System.nanoTime() - lastDetectionNanos <= DETECTION_TIMEOUT_NANOS) {
             return lastDetection;
         }
 
@@ -214,7 +208,7 @@ public final class Vision implements AutoCloseable {
             return;
         }
 
-        poseSetter.setPose(x, y, heading);
+        // poseSetter.setPose(x, y, heading);
     }
 
     public double getHiveDistance() {

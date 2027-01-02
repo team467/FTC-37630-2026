@@ -6,8 +6,8 @@ public class TurretConstants {
     public static final double kD = 0;
 
 
-    public static final double TURRET_OFFSET_X = 0.0;
-    public static final double TURRET_OFFSET_Y = 0.0;
+    public static final double TURRET_OFFSET_X = 9.677;
+    public static final double TURRET_OFFSET_Y = 3.394;
 
     public static final double TICKS_PER_REV = 312;
     public static final double TURRET_GEAR_RATIO = 4.1;

@@ -99,7 +99,6 @@ public class Turret extends SubsystemBase {
         if (dx == 0.0 && dy == 0.0) {
             return 0;
         }
-
         return angleWrap(Math.atan2(dy, dx) - robotHeading);
     }
 

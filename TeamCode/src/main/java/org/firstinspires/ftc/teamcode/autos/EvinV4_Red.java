@@ -66,32 +66,43 @@ public class EvinV4_Red extends AutonomousOpModeTemplate {
         return Paths.curve(collectPrep, farFlowerControl1, farFlower).constant(farFlower);
     }
 
-    Path collectPrep_2() {
-        return Paths.line(farFlower, collectPrep_2).heading(Interpolator.piecewise().until(0.306, Interpolator.constant(collectPrep_2Segment1Heading)).until(1, Interpolator.linear(collectPrep_2Segment2Start, collectPrep_2Segment2End)));
+    Path collectPrep_2() { return Paths.line(farFlower, collectPrep_2)
+        .heading(Interpolator.piecewise()
+            .until(0.306, Interpolator.constant(collectPrep_2Segment1Heading))
+            .until(1, Interpolator.linear(collectPrep_2Segment2Start, collectPrep_2Segment2End))
+        );
     }
 
     Path garden() {
         return Paths.curve(collectPrep_2, gardenControl1, gardenControl2, garden).constant(garden);
     }
 
-    Path collectPrep_3() {
-        return Paths.line(garden, collectPrep_3).heading(Interpolator.piecewise().until(0.5, Interpolator.constant(collectPrep_3Segment1Heading)).until(1, Interpolator.linear(collectPrep_3Segment2Start, collectPrep_3Segment2End)));
-    }
+    Path collectPrep_3() { return Paths.line(garden, collectPrep_3).heading(Interpolator.piecewise()
+        .until(0.5, Interpolator.constant(collectPrep_3Segment1Heading))
+        .until(1, Interpolator.linear(collectPrep_3Segment2Start, collectPrep_3Segment2End))
+    ); }
 
-    Path collect() {
-        return Paths.line(collectPrep_3, collect).heading(Interpolator.piecewise().until(0.638, Interpolator.constant(collectSegment1Heading)).until(1, Interpolator.linear(collectSegment2Start, collectSegment2End)));
-    }
+    Path collect() { return Paths.line(collectPrep_3, collect).heading(Interpolator.piecewise()
+        .until(0.638, Interpolator.constant(collectSegment1Heading))
+        .until(1, Interpolator.linear(collectSegment2Start, collectSegment2End))
+    ); }
 
-    Path closeFlower() {
-        return Paths.curve(closeFlowerStart, closeFlowerControl1, closeFlower).linear(closeFlowerStart, closeFlower);
-    }
+    Path closeFlower() { return Paths.curve(closeFlowerStart, closeFlowerControl1, closeFlower)
+        .linear(closeFlowerStart, closeFlower); }
 
     Path collectPrep_4() {
-        return Paths.curve(collectPrep_4Start, collectPrep_4Control1, collectPrep_4).linear(collectPrep_4Start, collectPrep_4);
+        return Paths.curve(collectPrep_4Start, collectPrep_4Control1, collectPrep_4)
+            .linear(collectPrep_4Start, collectPrep_4);
     }
 
     Path park() {
-        return Paths.curve(collectPrep_4, parkControl1, parkControl2, parkControl3, parkControl4, parkControl5, parkControl6, park).heading(Interpolator.piecewise().until(0.9, Interpolator.tangent).until(1, Interpolator.linear(parkSegment2Start, parkSegment2End)));
+        return Paths.curve(
+            collectPrep_4, parkControl1, parkControl2, parkControl3,
+            parkControl4, parkControl5, parkControl6, park
+        ).heading(Interpolator.piecewise()
+            .until(0.9, Interpolator.tangent)
+            .until(1, Interpolator.linear(parkSegment2Start, parkSegment2End))
+        );
     }
 
     {
